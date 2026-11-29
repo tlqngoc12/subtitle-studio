@@ -3,6 +3,7 @@ package com.subtitlestudio.novel.render;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import com.subtitlestudio.novel.ChapterMarkup;
 import java.awt.Font;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
@@ -195,7 +196,7 @@ class NovelRendererTest {
 
     @Test
     void versionIsBumpedSoCachedImagesAreRedrawn() {
-        assertThat(NovelRenderer.VERSION).isEqualTo(7);
+        assertThat(NovelRenderer.VERSION).isEqualTo(8);
     }
 
     @Test
@@ -323,6 +324,69 @@ class NovelRendererTest {
     @Test
     void rendersAnEmojiChapterWithoutError() {
         assertThat(renderer.render(input("Đùa đấy 😜 ✌🏻 "), PageFormat.ALL.getFirst())).hasSize(1);
+    }
+
+    // ---- chapter formatting marks ----
+
+    private static String textOf(AttributedString s) {
+        AttributedCharacterIterator it = s.getIterator();
+        StringBuilder sb = new StringBuilder();
+        for (char c = it.first(); c != java.text.CharacterIterator.DONE; c = it.next()) {
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    @Test
+    void marksAreNotDrawnAsStars() {
+        AttributedString s = renderer.styledLine(ChapterMarkup.parse("**đậm** *nghiêng* __gạch__"));
+        assertThat(textOf(s)).isEqualTo("đậm nghiêng gạch");
+    }
+
+    @Test
+    void styledRunsUseBoldItalicFonts() {
+        AttributedString s = renderer.styledLine(ChapterMarkup.parse("a **b** *c* __d__"));
+        AttributedCharacterIterator it = s.getIterator();
+        it.setIndex(2);
+        assertThat(((Font) it.getAttribute(TextAttribute.FONT)).isBold()).isTrue();
+        it.setIndex(4);
+        assertThat(((Font) it.getAttribute(TextAttribute.FONT)).isItalic()).isTrue();
+        it.setIndex(6);
+        assertThat(it.getAttribute(TextAttribute.UNDERLINE)).isEqualTo(TextAttribute.UNDERLINE_ON);
+        it.setIndex(0);
+        assertThat(it.getAttribute(TextAttribute.UNDERLINE)).isNull();
+    }
+
+    @Test
+    void centerAndRightAreOffset() {
+        int left = inkColumnBelowTitle("Ngắn");
+        int center = inkColumnBelowTitle("[center]Ngắn");
+        int right = inkColumnBelowTitle("[right]Ngắn");
+        assertThat(left).isGreaterThanOrEqualTo(0);
+        assertThat(center).isGreaterThan(left);
+        assertThat(right).isGreaterThan(center);
+    }
+
+    /** First column with dark ink in the text, below the (left-aligned) title. */
+    private int inkColumnBelowTitle(String text) {
+        BufferedImage img = renderer.render(input(text), PageFormat.S).getFirst();
+        int top = NovelRenderer.FIRST_TOP + 140;
+        for (int x = 0; x < img.getWidth(); x++) {
+            for (int y = top; y < img.getHeight(); y++) {
+                if (isInk(img.getRGB(x, y))) {
+                    return x;
+                }
+            }
+        }
+        return -1;
+    }
+
+    @Test
+    void centerWithEmojiAndBold() {
+        ChapterMarkup.Line line = ChapterMarkup.parse("[center]**Chào** 😀");
+        assertThat(line.plain()).isEqualTo("Chào 😀");
+        assertThat(textOf(renderer.styledLine(line))).isEqualTo("Chào 😀");
+        assertThat(renderer.render(input("[center]**Chào** 😀"), PageFormat.S)).hasSize(1);
     }
 
     // ---- chapter images ----
