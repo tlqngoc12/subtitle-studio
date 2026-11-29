@@ -36,6 +36,36 @@ describe('toggleInline', () => {
     expect(apply('a *b* c', toggleInline('a *b* c', 3, 4, 'italic')).text).toBe('a b c');
   });
 
+  it('trailingSpaceStaysOutside', () => {
+    expect(apply('a word d', toggleInline('a word d', 2, 7, 'italic'))).toEqual({ text: 'a *word* d', sel: [3, 7] });
+  });
+
+  it('leadingSpaceStaysOutside', () => {
+    expect(apply('a word d', toggleInline('a word d', 1, 6, 'bold'))).toEqual({ text: 'a **word** d', sel: [4, 8] });
+  });
+
+  it('whitespaceOnlyUnchanged', () => {
+    expect(apply('a  b', toggleInline('a  b', 1, 3, 'bold')).text).toBe('a  b');
+  });
+
+  it('tagStaysOutsideOnWholeLine', () => {
+    expect(apply('[center]abc', toggleInline('[center]abc', 0, 11, 'bold')).text).toBe('[center]**abc**');
+    expect(apply('[right] abc', toggleInline('[right] abc', 0, 11, 'bold')).text).toBe('[right] **abc**');
+  });
+
+  it('multiLineKeepsTagsAndSpaces', () => {
+    const t = '[center]a b \n\n x';
+    expect(apply(t, toggleInline(t, 0, t.length, 'italic')).text).toBe('[center]*a b* \n\n *x*');
+  });
+
+  it('unwrapWithTrailingSpace', () => {
+    expect(apply('**bc** d', toggleInline('**bc** d', 0, 6, 'bold')).text).toBe('bc d');
+  });
+
+  it('unwrapWholeTaggedLine', () => {
+    expect(apply('[center]**abc**', toggleInline('[center]**abc**', 0, 15, 'bold')).text).toBe('[center]abc');
+  });
+
   it('wraps each non-empty line of a multi-line selection', () => {
     expect(apply('a\n\nb', toggleInline('a\n\nb', 0, 4, 'bold')).text).toBe('**a**\n\n**b**');
   });

@@ -16,36 +16,65 @@ export interface Edit {
 const DELIMITER: Record<InlineMark, string> = { bold: '**', italic: '*', underline: '__' };
 const TAG = /^\[(center|right)\] ?/;
 
+/**
+ * The part of the piece `[ps, pe)` (inside one line) that the marks go around: without an alignment tag at the start
+ * of the line and without leading/trailing whitespace (a double-click selects the word and the space after it).
+ */
+function innerBounds(text: string, lineStart: number, ps: number, pe: number): [number, number] {
+  let a = ps;
+  let b = pe;
+  if (ps === lineStart) a += TAG.exec(text.slice(ps, pe))?.[0].length ?? 0;
+  while (a < b && /\s/.test(text[a])) a++;
+  while (b > a && /\s/.test(text[b - 1])) b--;
+  return [a, b];
+}
+
 /** Wraps or unwraps `[selStart, selEnd)` with the mark; returns the single replacement to apply. */
 export function toggleInline(text: string, selStart: number, selEnd: number, mark: InlineMark): Edit {
   const d = DELIMITER[mark];
   const n = d.length;
-  const selected = text.slice(selStart, selEnd);
+
+  // Marks never span lines: a selection over several lines wraps each non-empty piece.
+  if (text.slice(selStart, selEnd).includes('\n')) {
+    const parts: string[] = [];
+    let pos = selStart;
+    while (pos <= selEnd) {
+      const nl = text.indexOf('\n', pos);
+      const pe = nl < 0 || nl > selEnd ? selEnd : nl;
+      const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
+      const [a, b] = innerBounds(text, lineStart, pos, pe);
+      parts.push(a < b ? text.slice(pos, a) + d + text.slice(a, b) + d + text.slice(b, pe) : text.slice(pos, pe));
+      if (pe >= selEnd) break;
+      pos = pe + 1;
+    }
+    const insert = parts.join('\n');
+    return { start: selStart, end: selEnd, insert, selStart, selEnd: selStart + insert.length };
+  }
+
+  if (selStart === selEnd) {
+    return { start: selStart, end: selEnd, insert: d + d, selStart: selStart + n, selEnd: selStart + n };
+  }
+
+  const lineStart = text.lastIndexOf('\n', selStart - 1) + 1;
+  const [s, e] = innerBounds(text, lineStart, selStart, selEnd);
+  if (s >= e) return { start: selStart, end: selStart, insert: '', selStart, selEnd };
+  const selected = text.slice(s, e);
 
   // The selection itself includes the marks: unwrap.
   if (selected.length >= 2 * n + 1 && selected.startsWith(d) && selected.endsWith(d) && !(mark === 'italic' && selected.startsWith('**'))) {
     const inner = selected.slice(n, selected.length - n);
-    return { start: selStart, end: selEnd, insert: inner, selStart, selEnd: selStart + inner.length };
+    return { start: s, end: e, insert: inner, selStart: s, selEnd: s + inner.length };
   }
 
   // The marks sit right outside the selection: unwrap. A lone star is not part of a bold pair.
-  if (selStart >= n && text.slice(selStart - n, selStart) === d && text.slice(selEnd, selEnd + n) === d) {
-    const partOfBold = mark === 'italic' && (text[selStart - 2] === '*' || text[selEnd + 1] === '*');
+  if (s >= n && text.slice(s - n, s) === d && text.slice(e, e + n) === d) {
+    const partOfBold = mark === 'italic' && (text[s - 2] === '*' || text[e + 1] === '*');
     if (!partOfBold) {
-      return { start: selStart - n, end: selEnd + n, insert: selected, selStart: selStart - n, selEnd: selEnd - n };
+      return { start: s - n, end: e + n, insert: selected, selStart: s - n, selEnd: e - n };
     }
   }
 
-  // Marks never span lines: a selection over several lines wraps each non-empty piece.
-  if (selected.includes('\n')) {
-    const insert = selected
-      .split('\n')
-      .map((line) => (line.trim() === '' ? line : `${d}${line}${d}`))
-      .join('\n');
-    return { start: selStart, end: selEnd, insert, selStart, selEnd: selStart + insert.length };
-  }
-
-  return { start: selStart, end: selEnd, insert: `${d}${selected}${d}`, selStart: selStart + n, selEnd: selEnd + n };
+  return { start: s, end: e, insert: `${d}${selected}${d}`, selStart: s + n, selEnd: e + n };
 }
 
 /** Sets the alignment tag of every non-empty line touched by the selection. */
