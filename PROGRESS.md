@@ -1065,6 +1065,8 @@ Nhánh `fix/ios-filled-viewport-fit`. Chỉ đổi frontend.
 | Bulk import cả thư mục ảnh + Gemini đề xuất chia chương | Novels | người dùng chọn làm sau (upload theo chương trước) |
 | Review Novels (Minor): chương đã Published lưu được với text rỗng | Novels | final review nhánh `feature/novels` |
 | Tự khắc phục khi Gemini trả thiếu/sai block | P4 | gợi ý: hỏi lại chỉ các id thiếu/sai (giữ block đúng, request nhỏ, ít tốn quota); xem log chẩn đoán 2026-11-04 trước |
+| Review "not found" khi đoạn cũ nằm giữa dấu định dạng | Chapter formatting | Review so khớp trên chữ thô nên một đoạn có `**…**`/`__…__` bên trong có thể báo "not found"; chấp nhận được lúc này |
+| Nhập định dạng (đậm/nghiêng/căn lề) từ Wattpad | Chapter formatting | chưa làm; đồng bộ chương gốc vẫn là chữ thuần và ghi đè như cũ |
 
 ### 2026-11-16: Nút copy trong khung Original và Chapter text ✅ (không có migration)
 - Trang chương: nút copy (icon `Copy` → `Check` 1,5 giây, toast "Copied" / "Could not copy") ở góc trên bên phải, bên trong khung của hộp Original (bọc trong `.chapter-original__box`, nút nằm ngoài vùng cuộn) và hộp Chapter text (`.chapter-text__box`, textarea thêm `padding-right: 3rem`; lớp highlight tìm kiếm copy padding từ textarea nên vẫn khớp).
@@ -1172,3 +1174,11 @@ Nhánh `fix/ios-filled-viewport-fit`. Chỉ đổi frontend.
 - File review đổi tên theo mã từ tiêu đề: `review-<Hồ sơ>--<mã>--<ngày>[-vN].md` (`ch-N` hoặc slug). Đổi tiêu đề thì đổi tên file; đổi thứ tự thì không; lúc khởi động tự đổi một lần các tên cũ theo vị trí đọc. Agent `story-reviewer` và `chapter-prompt-writer` (ngoài repo) đã cập nhật theo quy ước mới.
 - Zip export một chương: `<slug>-<mã>-<ngày>.zip`. Thông báo "đang dịch" dùng tiêu đề chương.
 - **Sau khi deploy:** bấm Publish một lần để JSON chương công khai bỏ `label`.
+
+### 2026-11-29: Định dạng chữ trong chương và chỉnh sửa trình sửa
+- Spec [docs/superpowers/specs/2026-11-29-chapter-formatting-and-editor-tweaks-design.md](docs/superpowers/specs/2026-11-29-chapter-formatting-and-editor-tweaks-design.md), plan [docs/superpowers/plans/2026-11-29-chapter-formatting-and-editor-tweaks.md](docs/superpowers/plans/2026-11-29-chapter-formatting-and-editor-tweaks.md). Không có migration.
+- **Dấu định dạng trong `text_vi`:** `**đậm**`, `*nghiêng*`, `__gạch chân__`, dòng bắt đầu bằng `[center]` hoặc `[right]` (không thẻ = căn trái). Dấu không đóng là chữ thường. `novel.ChapterMarkup` (Java) là nơi duy nhất đọc dấu; `NovelRenderer` (vẽ đậm/nghiêng/gạch chân, căn giữa/phải từng dòng, `VERSION` 8) và `ChapterExportFormat` (HTML: `<strong>`/`<em>`/`<u>`, `<p style="text-align:...">`; markdown: `__x__` thành `<u>x</u>`, bỏ thẻ căn lề) cùng dùng nó. Bản đọc public cần **Publish again** để vẽ lại.
+- **Trình sửa:** `lib/chapterMarkup.ts` (bật/tắt dấu, đặt căn lề) và `FormatToolbar` (6 nút, Ctrl/Cmd+B/I/U) đặt trong khe thanh chương dính (rơi về hàng công cụ khi không có khe); khoá khi chương `locked`. Sửa qua `execCommand('insertText')` nên Ctrl+Z vẫn dùng được.
+- **Nút Apply** nhỏ (cam) cạnh mỗi gợi ý trong popover Check/Review: chạm một lần là áp dụng; chip vẫn double-click/Enter.
+- **Trình sửa Vietsub:** "Reload from file" và "Reopen" chuyển vào menu `⋯` ("More actions").
+- **Khác kế hoạch:** bộ đọc dấu chặt hơn regex cũ một chút (nghiêng không mở bằng `*` đứng cạnh `*` khác) để `***` và `* * *` luôn là chữ thường.
