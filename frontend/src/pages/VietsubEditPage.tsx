@@ -17,6 +17,7 @@ import {
   type VideoDto,
 } from '../api/client';
 import { Tip } from '../components/Tip';
+import { ActionMenu } from '../components/ui/ActionMenu';
 import { useConfirmDialog } from '../components/useConfirmDialog';
 import { VideoPlayer } from '../components/VideoPlayer';
 import { CueEditorTable } from '../components/vietsub/CueEditorTable';
@@ -413,33 +414,7 @@ function Editor({
                   </button>
                 </span>
               </Tip>
-              <Tip label={video.viManualFile ? `Reload from ${video.id}.vi_manual.srt` : 'No vi_manual.srt file for this video.'}>
-                <span className="tip-target" tabIndex={video.viManualFile ? undefined : 0}>
-                  <button
-                    className="button"
-                    type="button"
-                    disabled={!video.viManualFile || translating || saving || reloading}
-                    onClick={() => void reloadFromFile()}
-                  >
-                    <FileDown className="icon" aria-hidden="true" />
-                    Reload from file
-                  </button>
-                </span>
-              </Tip>
-              {video.editStatus === 'DONE' ? (
-                <Tip label="Reopen (back to In progress)">
-                  <button
-                    className="button"
-                    type="button"
-                    aria-label="Reopen (back to In progress)"
-                    disabled={translating || changingStatus}
-                    onClick={() => void changeStatus('IN_PROGRESS')}
-                  >
-                    <RotateCcw className="icon" aria-hidden="true" />
-                    Reopen
-                  </button>
-                </Tip>
-              ) : (
+              {video.editStatus !== 'DONE' && (
                 <MarkDoneButton
                   disabledReason={
                     translating
@@ -455,6 +430,26 @@ function Editor({
                   onClick={() => void changeStatus('DONE')}
                 />
               )}
+              <ActionMenu
+                label="More actions"
+                items={[
+                  {
+                    label: 'Reload from file',
+                    icon: FileDown,
+                    disabled: translating || saving || reloading,
+                    disabledReason: video.viManualFile ? undefined : 'No vi_manual.srt file for this video.',
+                    onSelect: () => void reloadFromFile(),
+                  },
+                  ...(video.editStatus === 'DONE'
+                    ? [{
+                        label: 'Reopen',
+                        icon: RotateCcw,
+                        disabled: translating || changingStatus,
+                        onSelect: () => void changeStatus('IN_PROGRESS'),
+                      }]
+                    : []),
+                ]}
+              />
             </div>
           }
         />
