@@ -116,6 +116,29 @@ describe('Chapter Review', () => {
     await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue('Emi ghé lại gần. Bonnie cười.'));
   });
 
+  it('reviewApplyButton applies a replacement and a deletion in one tap', async () => {
+    const user = userEvent.setup();
+    fakeFetch([reviewRoute(), profileRoute, rulesRoute]);
+    render(<Harness />);
+    await reviewOn(user);
+    caretAt(3);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply "Emi ghé lại gần."' }));
+    await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue('Emi ghé lại gần. Bonnie cười.'));
+  });
+
+  it('reviewApplyButton on a Delete passage row', async () => {
+    const user = userEvent.setup();
+    const markdown = MARKDOWN.replace('| Emi ghé lại gần. |', '| (xoá) |');
+    fakeFetch([reviewRoute(markdown), profileRoute, rulesRoute]);
+    render(<Harness />);
+    await reviewOn(user);
+    caretAt(3);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply "Delete passage"' }));
+    await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue(' Bonnie cười.'));
+  });
+
   it('shows the not-found list', async () => {
     const user = userEvent.setup();
     fakeFetch([reviewRoute(), profileRoute, rulesRoute]);
@@ -205,7 +228,7 @@ describe('Chapter Review', () => {
     expect(dialog).not.toHaveTextContent('Emi cúi xuống.');
     const block = screen.getByRole('button', { name: 'Emi ghé lại gần.' });
     expect(block).toHaveClass('check-chip', 'check-chip--block');
-    expect(dialog).toHaveTextContent('Double-click or press Enter to apply');
+    expect(dialog).toHaveTextContent('Tap Apply, double-click or press Enter');
     unmount();
 
     render(<Harness />);

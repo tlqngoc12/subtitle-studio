@@ -156,6 +156,19 @@ describe('Chapter Check', () => {
     expect(await screen.findByRole('button', { name: 'Check · 2' })).toBeInTheDocument();
   });
 
+  it('applyButtonAppliesOnSingleClick', async () => {
+    const user = userEvent.setup();
+    fakeFetch([profile()]);
+    render(<Harness />);
+    await checkOn(user);
+    await screen.findByRole('button', { name: 'Check · 3' });
+    caretAt(2);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply "Mẹ em"' }));
+
+    await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue('Mẹ em cười.\n\nChàng đến, và mẹ cô khóc.'));
+  });
+
   it('enterOnChipApplies', async () => {
     const user = userEvent.setup();
     fakeFetch([profile()]);

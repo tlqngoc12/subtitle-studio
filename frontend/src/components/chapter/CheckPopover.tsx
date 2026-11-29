@@ -114,25 +114,37 @@ function RuleBody({
           ) : (
             <>
               <div className="check-popover__chips">
-                {issue.rule.suggestions.map((s, i) => (
-                  <button
-                    key={s}
-                    ref={i === 0 ? first : undefined}
-                    type="button"
-                    className={exact && s !== '' ? 'check-chip check-chip--block' : 'check-chip'}
-                    onDoubleClick={() => onApply(issue, s)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        onApply(issue, s);
-                      }
-                    }}
-                  >
-                    {s === '' ? 'Delete passage' : exact ? s : adaptCase(matched, s)}
-                  </button>
-                ))}
+                {issue.rule.suggestions.map((s, i) => {
+                  const shown = s === '' ? 'Delete passage' : exact ? s : adaptCase(matched, s);
+                  return (
+                    <div key={s} className="check-popover__row">
+                      <button
+                        ref={i === 0 ? first : undefined}
+                        type="button"
+                        className={exact && s !== '' ? 'check-chip check-chip--block' : 'check-chip'}
+                        onDoubleClick={() => onApply(issue, s)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            onApply(issue, s);
+                          }
+                        }}
+                      >
+                        {shown}
+                      </button>
+                      <button
+                        type="button"
+                        className="button button--s button--primary check-popover__apply"
+                        aria-label={`Apply "${shown}"`}
+                        onClick={() => onApply(issue, s)}
+                      >
+                        Apply
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="muted check-popover__hint">Double-click or press Enter to apply</p>
+              <p className="muted check-popover__hint">Tap Apply, double-click or press Enter</p>
             </>
           )}
     </>
