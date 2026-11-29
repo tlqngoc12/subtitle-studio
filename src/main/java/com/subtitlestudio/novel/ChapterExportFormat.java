@@ -10,8 +10,7 @@ public final class ChapterExportFormat {
 
     private static final int MAX_BASE = 120;
     private static final Pattern BAD_FILE_CHARS = Pattern.compile("[\\\\/:*?\"<>|\\p{Cntrl}]");
-    private static final Pattern BOLD = Pattern.compile("\\*\\*(.+?)\\*\\*");
-    private static final Pattern ITALIC = Pattern.compile("(?<!\\*)\\*(?!\\s)(.+?)(?<!\\s)\\*(?!\\*)");
+    private static final Pattern UNDERLINE = Pattern.compile("__(.+?)__");
 
     private static final String STYLE = "body{max-width:42rem;margin:2rem auto;padding:0 1rem;"
             + "font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7;font-size:1.05rem}"
@@ -49,7 +48,15 @@ public final class ChapterExportFormat {
     }
 
     public static String markdown(String heading, String text) {
-        return "# " + heading + "\n\n" + normalise(text);
+        StringBuilder out = new StringBuilder("# ").append(heading).append("\n\n");
+        String[] lines = normalise(text).split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            if (i > 0) {
+                out.append('\n');
+            }
+            out.append(UNDERLINE.matcher(ChapterMarkup.stripTag(lines[i])).replaceAll("<u>$1</u>"));
+        }
+        return out.toString();
     }
 
     public static String html(String heading, String text) {
@@ -58,7 +65,13 @@ public final class ChapterExportFormat {
             if (line.isBlank() || ImageMarkers.mediaId(line).isPresent()) {
                 continue;
             }
-            body.append("<p>").append(inline(line.strip())).append("</p>");
+            ChapterMarkup.Line parsed = ChapterMarkup.parse(line.strip());
+            String style = switch (parsed.align()) {
+                case CENTER -> " style=\"text-align:center\"";
+                case RIGHT -> " style=\"text-align:right\"";
+                case LEFT -> "";
+            };
+            body.append("<p").append(style).append('>').append(inline(parsed)).append("</p>");
         }
         return "<!doctype html><html lang=\"vi\"><head><meta charset=\"utf-8\"><title>" + escape(heading)
                 + "</title><style>" + STYLE + "</style></head><body>" + body + "</body></html>";
@@ -68,10 +81,20 @@ public final class ChapterExportFormat {
         return text.replace("\r\n", "\n").replace('\r', '\n');
     }
 
-    private static String inline(String line) {
-        String s = escape(line);
-        s = BOLD.matcher(s).replaceAll("<strong>$1</strong>");
-        return ITALIC.matcher(s).replaceAll("<em>$1</em>");
+    private static String inline(ChapterMarkup.Line line) {
+        StringBuilder out = new StringBuilder();
+        String plain = line.plain();
+        int pos = 0;
+        for (ChapterMarkup.Span span : line.spans()) {
+            out.append(escape(plain.substring(pos, span.start())));
+            String open = (span.bold() ? "<strong>" : "") + (span.italic() ? "<em>" : "")
+                    + (span.underline() ? "<u>" : "");
+            String close = (span.underline() ? "</u>" : "") + (span.italic() ? "</em>" : "")
+                    + (span.bold() ? "</strong>" : "");
+            out.append(open).append(escape(plain.substring(span.start(), span.end()))).append(close);
+            pos = span.end();
+        }
+        return out.append(escape(plain.substring(pos))).toString();
     }
 
     private static String escape(String s) {

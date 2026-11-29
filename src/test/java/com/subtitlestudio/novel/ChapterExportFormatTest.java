@@ -52,4 +52,26 @@ class ChapterExportFormatTest {
         assertTrue(h.contains("<p>A</p><p>---</p><p>B</p><p>C</p>"));
         assertFalse(h.contains("image") || h.contains("\r"));
     }
+
+    @Test
+    void htmlUnderline() {
+        assertTrue(html("H", "a __b__").contains("<p>a <u>b</u></p>"));
+    }
+
+    @Test
+    void htmlAlignment() {
+        String h = html("H", "[center]Thư\n[right]Ký");
+        assertTrue(h.contains("<p style=\"text-align:center\">Thư</p>"));
+        assertTrue(h.contains("<p style=\"text-align:right\">Ký</p>"));
+    }
+
+    @Test
+    void htmlEscapesInsideMarks() {
+        assertTrue(html("H", "**<b>**").contains("<strong>&lt;b&gt;</strong>"));
+    }
+
+    @Test
+    void markdownUnderlineAndTags() {
+        assertEquals("# H\n\n<u>x</u> **y**", markdown("H", "[center]__x__ **y**"));
+    }
 }
