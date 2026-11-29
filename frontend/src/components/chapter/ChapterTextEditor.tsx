@@ -9,6 +9,7 @@ import { AddCheckRuleDialog, ruleSelectionProblem } from './AddCheckRuleDialog';
 import { CheckPopover } from './CheckPopover';
 import { createPortal } from 'react-dom';
 import { CheckNavigator, CheckToggle } from './CheckToggle';
+import { FormatToolbar, formatShortcut } from './FormatToolbar';
 import { ReviewToggle } from './ReviewToggle';
 import { Alert } from '../ui/Alert';
 import { CopyTextButton } from './CopyTextButton';
@@ -55,10 +56,12 @@ export function ChapterTextEditor({ chapter, idBase, showOriginal, text, onTextC
   const [activeParagraph, setActiveParagraph] = useState<number | null>(null);
   // The selected text (kept after the textarea loses focus, so the "Add to check rules" button still sees it).
   const [selection, setSelection] = useState('');
+  const [caret, setCaret] = useState(0);
   const [ruleOpen, setRuleOpen] = useState(false);
   const ruleProblem = ruleSelectionProblem(selection, { hasProfile: check.hasProfile, locked });
   function trackCaret(el: HTMLTextAreaElement) {
     setSelection(el.value.slice(el.selectionStart, el.selectionEnd));
+    setCaret(el.selectionStart);
     if (chapter.sourceText == null) return; // only a chapter with an original has paragraphs to match
     // Image markers are anchors: the paragraphs the translator wrote about an image belong to that image.
     setActiveParagraph(
@@ -66,8 +69,11 @@ export function ChapterTextEditor({ chapter, idBase, showOriginal, text, onTextC
     );
   }
 
+  const formatBar = <FormatToolbar textRef={textRef} text={text} caret={caret} disabled={locked} onTextChange={onTextChange} />;
+
   return (
     <div className={showOriginal ? 'chapter-columns' : undefined}>
+      {barSlot && createPortal(formatBar, barSlot)}
       {check.marking && barSlot && createPortal(
         <CheckNavigator label={check.mode === 'review' ? 'Review' : 'Check'} count={check.issues.length} onPrev={() => check.goTo(-1)} onNext={() => check.goTo(1)} />,
         barSlot,
@@ -88,6 +94,7 @@ export function ChapterTextEditor({ chapter, idBase, showOriginal, text, onTextC
         <div className="chapter-text__head">
           <label htmlFor={`${idBase}-text`}>Chapter text</label>
           <div className="chapter-text__tools">
+            {!barSlot && formatBar}
             <Tip label={ruleProblem ?? ''} disabled={ruleProblem === null}>
               <button
                 type="button"
@@ -164,6 +171,7 @@ export function ChapterTextEditor({ chapter, idBase, showOriginal, text, onTextC
           <textarea id={`${idBase}-text`} ref={textRef} rows={24} value={text} disabled={locked}
             className={layered ? 'chapter-text--finding' : undefined}
             onKeyDown={(e) => {
+              if (formatShortcut(e, locked, onTextChange)) return;
               if (e.key === 'Escape' && check.current) {
                 e.preventDefault();
                 check.close();
