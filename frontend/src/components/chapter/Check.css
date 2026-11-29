@@ -106,8 +106,19 @@
 
 .check-popover__chips {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-2);
+}
+
+/* A suggestion and its Apply button (one tap, for a phone where a double-click is hard). */
+.check-popover__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.check-popover__apply {
+  flex: none;
 }
 
 .check-chip {
@@ -132,13 +143,10 @@
   max-width: min(480px, calc(100vw - 2 * var(--space-4)));
 }
 
-.check-popover--review .check-popover__chips {
-  display: block;
-}
-
 .check-chip--block {
   display: block;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   max-height: 18em; /* about 12 lines at 1.5 line-height */
   overflow-y: auto;
   padding: var(--space-2) var(--space-3);

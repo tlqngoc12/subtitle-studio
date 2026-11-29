@@ -156,6 +156,19 @@ describe('Chapter Check', () => {
     expect(await screen.findByRole('button', { name: 'Check · 2' })).toBeInTheDocument();
   });
 
+  it('applyButtonAppliesOnSingleClick', async () => {
+    const user = userEvent.setup();
+    fakeFetch([profile()]);
+    render(<Harness />);
+    await checkOn(user);
+    await screen.findByRole('button', { name: 'Check · 3' });
+    caretAt(2);
+
+    await user.click(await screen.findByRole('button', { name: 'Apply "Mẹ em"' }));
+
+    await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue('Mẹ em cười.\n\nChàng đến, và mẹ cô khóc.'));
+  });
+
   it('enterOnChipApplies', async () => {
     const user = userEvent.setup();
     fakeFetch([profile()]);
@@ -237,7 +250,7 @@ describe('Chapter Check', () => {
     fakeFetch([profile()]);
     render(<Harness slot />);
     const bar = screen.getByTestId('bar');
-    expect(bar).toBeEmptyDOMElement();
+    expect(within(bar).queryByText(/^Check ·/)).not.toBeInTheDocument();
     await checkOn(user);
     await screen.findByRole('button', { name: 'Check · 3' });
     expect(within(bar).getByText('Check · 3')).toBeInTheDocument();
@@ -246,7 +259,7 @@ describe('Chapter Check', () => {
     await user.click(within(bar).getByRole('button', { name: /^Next issue/ }));
     expect(area.selectionStart).toBe(TEXT.indexOf('Chàng'));
     await user.click(screen.getByRole('button', { name: /^Check · 3$/ }));
-    expect(bar).toBeEmptyDOMElement();
+    expect(within(bar).queryByText(/^Check ·/)).not.toBeInTheDocument();
   });
 
   it('f8GoesToNextIssue', async () => {

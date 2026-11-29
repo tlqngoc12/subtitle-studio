@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.text.AttributedString;
 import java.text.Normalizer;
+import com.subtitlestudio.novel.ChapterMarkup;
 import com.subtitlestudio.novel.ImageMarkers;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,7 @@ import org.slf4j.LoggerFactory;
 public class NovelRenderer {
 
     /** Bump when the drawing changes so cached images are redrawn. */
-    static final int VERSION = 7;
+    static final int VERSION = 8;
     /**
      * Top of the first line box on pages 2+; the first page keeps {@link #FIRST_TOP} for the heading. A line box
      * has about 18 px of built-in leading above the glyphs, so a slightly negative value leaves ~12 px of paper.
@@ -92,7 +93,7 @@ public class NovelRenderer {
         float pageTop = FIRST_TOP;
         for (TextLayout layout : layouts(heading(input), title, frc, wrap)) {
             y += layout.getAscent();
-            page.add(new Line(layout, y));
+            page.add(new Line(layout, y, ChapterMarkup.Align.LEFT));
             y += layout.getDescent() + layout.getLeading() + fontSize * 0.3f;
         }
         y += lineHeight * 0.6f;
@@ -122,14 +123,15 @@ public class NovelRenderer {
                 }
                 continue;
             }
-            for (TextLayout layout : layouts(paragraph, body, frc, wrap)) {
+            ChapterMarkup.Line markup = ChapterMarkup.parse(paragraph);
+            for (TextLayout layout : layouts(styledLine(markup), markup.plain().length(), frc, wrap)) {
                 if (y + lineHeight > bottom && !page.isEmpty()) {
                     pages.add(new Page(page, null, false));
                     page = new ArrayList<>();
                     y = TOP;
                     pageTop = TOP;
                 }
-                page.add(new Line(layout, y + layout.getAscent()));
+                page.add(new Line(layout, y + layout.getAscent(), markup.align()));
                 y += lineHeight;
             }
             y += lineHeight * 0.35f;
@@ -159,7 +161,7 @@ public class NovelRenderer {
         return images;
     }
 
-    private record Line(TextLayout layout, float baseline) {}
+    private record Line(TextLayout layout, float baseline, ChapterMarkup.Align align) {}
 
     /** One page: text lines, or one picture. {@code trimmed}: the page ends below its last line. */
     private record Page(List<Line> lines, BufferedImage picture, boolean trimmed) {}
@@ -195,7 +197,13 @@ public class NovelRenderer {
 
         g.setColor(Color.BLACK);
         for (Line line : lines) {
-            line.layout().draw(g, format.margin(), line.baseline());
+            float spare = format.width() - 2f * format.margin() - line.layout().getAdvance();
+            float x = switch (line.align()) {
+                case CENTER -> format.margin() + Math.max(0, spare) / 2;
+                case RIGHT -> format.margin() + Math.max(0, spare);
+                case LEFT -> format.margin();
+            };
+            line.layout().draw(g, x, line.baseline());
         }
 
         g.dispose();
@@ -227,12 +235,24 @@ public class NovelRenderer {
         if (text.isEmpty()) {
             return out;
         }
-        AttributedString styled = styled(text, font);
+        return layouts(styled(text, font), text.length(), frc, wrap);
+    }
+
+    private List<TextLayout> layouts(AttributedString styled, int length, FontRenderContext frc, float wrap) {
+        List<TextLayout> out = new ArrayList<>();
+        if (length == 0) {
+            return out;
+        }
         LineBreakMeasurer measurer = new LineBreakMeasurer(styled.getIterator(), frc);
-        while (measurer.getPosition() < text.length()) {
+        while (measurer.getPosition() < length) {
             out.add(measurer.nextLayout(wrap));
         }
         return out;
+    }
+
+    /** A parsed line in the body font with its bold, italic and underline runs (marks already removed). */
+    AttributedString styledLine(ChapterMarkup.Line line) {
+        return styled(line.plain(), body, line.spans());
     }
 
     /**
@@ -240,21 +260,39 @@ public class NovelRenderer {
      * emoji font (same style, {@link #EMOJI_SCALE} larger). A code point neither font has stays in {@code base}.
      */
     AttributedString styled(String text, Font base) {
+        return styled(text, base, List.of());
+    }
+
+    /**
+     * Like {@link #styled(String, Font)} with styled runs: a bold/italic span sets the FONT attribute to the matching
+     * style of {@code base} (FONT overrides WEIGHT/POSTURE), an underline span adds UNDERLINE_ON, and an emoji inside
+     * a span keeps the span's style.
+     */
+    AttributedString styled(String text, Font base, List<ChapterMarkup.Span> spans) {
         AttributedString styled = new AttributedString(text);
         if (text.isEmpty()) {
             return styled;
         }
+        Font[] fonts = new Font[text.length()];
+        java.util.Arrays.fill(fonts, base);
         styled.addAttribute(TextAttribute.FONT, base);
-        Font fallback = null;
+        for (ChapterMarkup.Span span : spans) {
+            if (span.bold() || span.italic()) {
+                Font f = base.deriveFont(base.getStyle() | (span.bold() ? Font.BOLD : 0) | (span.italic() ? Font.ITALIC : 0));
+                java.util.Arrays.fill(fonts, span.start(), span.end(), f);
+                styled.addAttribute(TextAttribute.FONT, f, span.start(), span.end());
+            }
+            if (span.underline()) {
+                styled.addAttribute(TextAttribute.UNDERLINE, TextAttribute.UNDERLINE_ON, span.start(), span.end());
+            }
+        }
         int i = 0;
         while (i < text.length()) {
             int cp = text.codePointAt(i);
             int n = Character.charCount(cp);
-            if (!base.canDisplay(cp) && emoji.canDisplay(cp)) {
-                if (fallback == null) {
-                    fallback = emoji.deriveFont(base.getStyle(), base.getSize2D() * EMOJI_SCALE);
-                }
-                styled.addAttribute(TextAttribute.FONT, fallback, i, i + n);
+            Font run = fonts[i];
+            if (!run.canDisplay(cp) && emoji.canDisplay(cp)) {
+                styled.addAttribute(TextAttribute.FONT, emoji.deriveFont(run.getStyle(), run.getSize2D() * EMOJI_SCALE), i, i + n);
             }
             i += n;
         }

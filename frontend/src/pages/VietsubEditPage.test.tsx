@@ -750,6 +750,17 @@ describe('VietsubEditPage', () => {
     const manual: VideoDto = { ...video, viSource: 'MANUAL', editStatus: 'IN_PROGRESS' };
     const STATUS = { method: 'PUT', path: `/api/videos/${ID}/edit-status` };
     const markDone = () => screen.getByRole('button', { name: 'Mark as done' });
+    const openMore = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'More actions' }));
+
+    it('reopenOnlyWhenDone: Mark as done stays outside the menu and there is no Reopen item', async () => {
+      await renderEditor(manual);
+      const user = userEvent.setup();
+
+      expect(markDone()).toBeInTheDocument();
+      await openMore(user);
+      expect(screen.queryByRole('button', { name: 'Reopen' })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reload from file' })).toBeInTheDocument();
+    });
 
     it('Mark as done sends DONE, toasts, and swaps to Reopen', async () => {
       await renderEditor(manual);
@@ -762,7 +773,8 @@ describe('VietsubEditPage', () => {
       await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Vietsub marked as done'));
       expect(JSON.parse(calls.find((c) => c.method === 'PUT')!.body as string)).toEqual({ status: 'DONE' });
       expect(screen.queryByRole('button', { name: 'Mark as done' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Reopen (back to In progress)' })).toBeInTheDocument();
+      await openMore(user);
+      expect(screen.getByRole('button', { name: 'Reopen' })).toBeInTheDocument();
     });
 
     it('Reopen sends IN_PROGRESS, toasts, and swaps back to Mark as done', async () => {
@@ -771,10 +783,9 @@ describe('VietsubEditPage', () => {
       const calls = fakeFetch([...routes(done), { ...STATUS, status: 200, body: manual }]);
       const user = userEvent.setup();
       expect(screen.queryByRole('button', { name: 'Mark as done' })).not.toBeInTheDocument();
-      await expectTooltip(screen.getByRole('button', { name: 'Reopen (back to In progress)' }), 'Reopen (back to In progress)');
-      expect(screen.getByRole('button', { name: 'Reopen (back to In progress)' })).toHaveTextContent('Reopen'); // text next to the icon
+      await openMore(user);
 
-      await user.click(screen.getByRole('button', { name: 'Reopen (back to In progress)' }));
+      await user.click(screen.getByRole('button', { name: 'Reopen' }));
 
       await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Vietsub reopened'));
       expect(JSON.parse(calls.find((c) => c.method === 'PUT')!.body as string)).toEqual({ status: 'IN_PROGRESS' });
@@ -946,6 +957,7 @@ describe('VietsubEditPage', () => {
 describe('VietsubEditPage Reload from file', () => {
   const RELOAD = { method: 'POST', path: `/api/videos/${ID}/vietsub/reload-file` };
   const withFile: VideoDto = { ...video, viSource: 'MANUAL', viManualFile: true };
+  const openMore = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'More actions' }));
   const button = () => screen.getByRole('button', { name: 'Reload from file' });
   const reloaded: ViCue[] = [
     { startMs: 0, endMs: 1_000, text: 'Từ file một' },
@@ -964,13 +976,23 @@ describe('VietsubEditPage Reload from file', () => {
 
   it('is disabled with an explanation when there is no vi_manual.srt file', async () => {
     await renderEditor({ ...video, viManualFile: false });
+    await openMore(userEvent.setup());
 
     expect(button()).toBeDisabled();
-    await expectTooltip(button().closest('.tip-target') as HTMLElement, 'No vi_manual.srt file for this video.');
+    await expectTooltip(button().parentElement as HTMLElement, 'No vi_manual.srt file for this video.');
+  });
+
+  it('has no Reload button outside the menu', async () => {
+    await renderEditor(withFile);
+
+    expect(screen.queryByRole('button', { name: 'Reload from file' })).not.toBeInTheDocument();
+    await openMore(userEvent.setup());
+    expect(button()).toBeInTheDocument();
   });
 
   it('is enabled when the file exists', async () => {
     await renderEditor(withFile);
+    await openMore(userEvent.setup());
 
     expect(button()).toBeEnabled();
   });
@@ -980,6 +1002,7 @@ describe('VietsubEditPage Reload from file', () => {
     const calls = fakeFetch([...routes(withFile), { ...RELOAD, status: 200, body: withFile }]);
     const user = userEvent.setup();
 
+    await openMore(user);
     await user.click(button());
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveAccessibleName(`Reload subtitles from ${ID}.vi_manual.srt?`);
@@ -1001,6 +1024,7 @@ describe('VietsubEditPage Reload from file', () => {
       ...routes({ ...withFile, viUpdatedAt: '2026-11-28T10:00:00Z' }, reloaded),
     ]);
 
+    await openMore(user);
     await user.click(button());
     expect(await screen.findByRole('alertdialog')).toHaveTextContent('You have unsaved changes.');
     await answerConfirm('Reload');
@@ -1021,6 +1045,7 @@ describe('VietsubEditPage Reload from file', () => {
       { ...RELOAD, status: 404, body: problem(404, 'VI_MANUAL_FILE_MISSING', 'No vi_manual.srt file') },
     ]);
 
+    await openMore(user);
     await user.click(button());
     await answerConfirm('Reload');
 

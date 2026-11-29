@@ -1,0 +1,21 @@
+/* Bold / italic / underline / alignment buttons; in the sticky chapter bar or the text tools row. */
+.format-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+}
+
+.format-bar__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--space-1, 4px);
+  background: var(--rule);
+}
+
+/* The alignment of the line under the caret: the app's selected look (solid purple, ink border). */
+.format-bar .button[aria-pressed='true'],
+.format-bar .button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--brand-2);
+  color: var(--on-brand);
+  border-color: var(--brand-2-ink);
+}
