@@ -207,6 +207,7 @@ describe('HomePage', () => {
     render(<MemoryRouter><HomePage /></MemoryRouter>);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Get Engsub' })).toBeVisible();
+    expect(screen.getByText('Paste a YouTube link to get clean English subtitles as .srt.')).toHaveClass('masthead__lede');
     expect(await screen.findByText(/No videos yet/)).toBeInTheDocument();
   });
 

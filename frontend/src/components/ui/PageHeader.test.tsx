@@ -2,9 +2,17 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { css } from '../../test/css';
 import { PageHeader } from './PageHeader';
 
 describe('PageHeader', () => {
+  it('keeps the lede on one line, cut with an ellipsis', () => {
+    const rule = css.match(/.masthead__lede {[^}]*}/)?.[0] ?? '';
+    expect(rule).toContain('white-space: nowrap');
+    expect(rule).toContain('text-overflow: ellipsis');
+    expect(rule).toContain('overflow: hidden');
+  });
+
   it('renders a visible H1 and the lede in a masthead', () => {
     const { container } = render(<PageHeader title="Vietsub" lede="Pick one" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Vietsub' })).toHaveClass('masthead__name');

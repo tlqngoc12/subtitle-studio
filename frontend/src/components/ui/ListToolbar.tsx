@@ -65,7 +65,7 @@ export function ListToolbar<S extends string, K extends string>({
               {sortLabel}
             </label>
             <ArrowUpDown className="icon list-toolbar__sort-icon" aria-hidden="true" />
-            <Select id={sortId} value={sort} onChange={(v) => onSortChange(v as K)} options={[...sorts]} />
+            <Select id={sortId} value={sort} onChange={(v) => onSortChange(v as K)} options={[...sorts]} chevron={false} />
           </div>
         </>
       }

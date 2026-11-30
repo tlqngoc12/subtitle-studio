@@ -11,10 +11,12 @@
   inset-inline-start: var(--space-3);
   margin-block: auto;
   pointer-events: none;
-  color: var(--muted);
+  color: var(--brand-border);
 }
 
+/* Orange border like the other actions (hover keeps the shared purple); the one arrow is the only cue. */
 .list-toolbar__sort .select__trigger {
+  border-color: var(--brand-border);
   padding-inline-start: calc(var(--space-3) + 16px + var(--space-2));
 }
 

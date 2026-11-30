@@ -19,6 +19,14 @@ function renderPage() {
 }
 
 describe('NovelsPage', () => {
+  it('has a one-line lede', async () => {
+    fakeFetch([{ method: 'GET', path: '/api/novels', status: 200, body: [] }]);
+    renderPage();
+
+    expect(screen.getByText('Translate or write novels, then publish them chapter by chapter.')).toHaveClass('masthead__lede');
+    await loadedRegion('Novels');
+  });
+
   it('shows a card per novel with status and chapter counts', async () => {
     fakeFetch([{ method: 'GET', path: '/api/novels', status: 200, body: [novelSummary()] }]);
     renderPage();

@@ -86,7 +86,7 @@ export default function NovelsPage() {
     <Page>
       <PageHeader
         title="Novels"
-        lede="Translate novels from page screenshots, or write your own stories, and publish them chapter by chapter."
+        lede="Translate or write novels, then publish them chapter by chapter."
       />
 
       <NovelsTabs tab={tab} onTabChange={setTab} translated={list(false)} originals={list(true)} />

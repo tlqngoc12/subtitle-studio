@@ -58,6 +58,13 @@ describe('ListToolbar', () => {
     expect(await optionNames(user, screen.getByRole('combobox', { name: 'Sort by' }))).toEqual(['Alpha', 'Beta']);
   });
 
+  it('sort control shows one two-way arrow and no chevron', () => {
+    const { container } = render(<Harness />);
+    const sort = container.querySelector('.list-toolbar__sort')!;
+    expect(sort.querySelectorAll('.list-toolbar__sort-icon')).toHaveLength(1);
+    expect(sort.querySelector('.select__chevron')).toBeNull();
+  });
+
   it('renders the actions at the end', () => {
     render(<Harness />);
     expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();

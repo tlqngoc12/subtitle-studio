@@ -80,6 +80,10 @@ a:not([class]):hover {
   margin: var(--space-2) 0 0;
   max-width: 60ch;
   color: var(--muted);
+  /* One line: a longer lede is cut with an ellipsis instead of wrapping. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------- Buttons ---------- */

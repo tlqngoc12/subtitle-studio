@@ -21,6 +21,8 @@ interface Props {
   /** Shown when `value` matches no option. */
   placeholder?: string;
   className?: string;
+  /** The trailing chevron; a caller that draws its own cue (the list sorter) hides it. */
+  chevron?: boolean;
 }
 
 /** Radix Select items cannot have an empty value, so "" travels as this inside the component. */
@@ -43,6 +45,7 @@ export function Select({
   variant = 'default',
   placeholder,
   className,
+  chevron = true,
 }: Props) {
   const known = options.some((o) => o.value === value);
   return (
@@ -60,9 +63,11 @@ export function Select({
         <span className="select__value">
           <RadixSelect.Value placeholder={placeholder} />
         </span>
-        <RadixSelect.Icon asChild>
-          <ChevronDown className="icon select__chevron" aria-hidden="true" />
-        </RadixSelect.Icon>
+        {chevron && (
+          <RadixSelect.Icon asChild>
+            <ChevronDown className="icon select__chevron" aria-hidden="true" />
+          </RadixSelect.Icon>
+        )}
       </RadixSelect.Trigger>
       <RadixSelect.Portal>
         <RadixSelect.Content
