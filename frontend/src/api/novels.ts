@@ -356,7 +356,6 @@ export async function reloadChapterOriginal(chapterId: number): Promise<ChapterD
 /** Where a Wattpad part stands against the chapter of an original story it matches. */
 export type WattpadSyncStatus =
   | 'DELETED'
-  | 'PUBLISHED'
   | 'UP_TO_DATE'
   | 'UPDATED'
   | 'LOCAL_EDITS'

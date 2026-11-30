@@ -136,6 +136,8 @@ function RuleBody({
                         type="button"
                         className="button button--s button--primary check-popover__apply"
                         aria-label={`Apply "${shown}"`}
+                        // Keep focus (and the caret) in the text box: no blur, no refocus scroll, no phone keyboard flicker.
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => onApply(issue, s)}
                       >
                         Apply

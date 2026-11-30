@@ -32,7 +32,21 @@ class LegacyReviewFileMigratorTest {
 
         new LegacyReviewFileMigrator(novels, chapters, files).migrate();
 
+        verify(files).moveFlatFiles();
         verify(files).migrateLegacy("BH", Map.of(1, "nhan-vat", 2, "ch-1"));
         verify(files, never()).migrateLegacy(org.mockito.ArgumentMatchers.eq(null), any());
+    }
+
+    @Test
+    void startupMovesFlatFilesIntoFolders(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root) throws Exception {
+        java.nio.file.Path reviews = java.nio.file.Files.createDirectories(root.resolve("reviews"));
+        java.nio.file.Files.writeString(reviews.resolve("review-BH--ch-1--2026-11-23.md"), "x");
+        NovelRepository novels = mock(NovelRepository.class);
+        when(novels.findAll()).thenReturn(List.of());
+
+        new LegacyReviewFileMigrator(novels, mock(ChapterRepository.class), new ChapterReviewFiles(reviews)).migrate();
+
+        org.assertj.core.api.Assertions.assertThat(reviews.resolve("BH/review-BH--ch-1--2026-11-23.md")).exists();
+        org.assertj.core.api.Assertions.assertThat(reviews.resolve("review-BH--ch-1--2026-11-23.md")).doesNotExist();
     }
 }

@@ -971,10 +971,19 @@ class ChapterServiceTest {
     }
 
     @Test
-    void syncablePartRefusesAPublishedChapterAndAStoryWithoutALink() {
+    void syncableAndReplaceOriginalTextWorkOnAPublishedChapterAndKeepItPublished() {
         long published = linkedOriginalChapter();
         setStatus(published, ChapterTranslationStatus.NONE, ChapterPublishStatus.PUBLISHED);
-        assertThatThrownBy(() -> service.syncablePart(published)).isInstanceOf(ChapterPublishedException.class);
+        assertThat(service.syncablePart(published)).isEqualTo("4242");
+
+        ChapterDetail replaced = service.replaceOriginalText(published, "Fresh text", "1552", NOW);
+
+        assertThat(replaced.text()).isEqualTo("Fresh text");
+        assertThat(replaced.publishStatus()).isEqualTo(ChapterPublishStatus.PUBLISHED);
+    }
+
+    @Test
+    void syncablePartRefusesAStoryWithoutALink() {
 
         Novel unlinked = new Novel("orig2", "Không link", NovelStatus.ONGOING, NOW);
         unlinked.setSourceType(NovelSourceType.ORIGINAL);
@@ -1157,11 +1166,10 @@ class ChapterServiceTest {
 
     @Test
     void replaceOriginalTextChecksTheChapterAgain() {
-        long id = linkedOriginalChapter();
-        setStatus(id, ChapterTranslationStatus.NONE, ChapterPublishStatus.PUBLISHED);
+        long id = service.addNumbered(novel.getId(), 7, null).id(); // a translated story is not synced from Wattpad
 
-        assertThatThrownBy(() -> service.replaceOriginalText(id, "x", "9001", null)).isInstanceOf(ChapterPublishedException.class);
-        assertThat(service.get(id).text()).isEqualTo("Old text");
+        assertThatThrownBy(() -> service.replaceOriginalText(id, "x", "9001", null)).isInstanceOf(NovelNotWattpadException.class);
+        assertThat(service.get(id).text()).isNotEqualTo("x");
     }
 
     @Test
@@ -1201,12 +1209,19 @@ class ChapterServiceTest {
     }
 
     private void review(String name, String text) throws java.io.IOException {
-        Path dir = java.nio.file.Files.createDirectories(dataDir.resolve("reviews"));
+        Path dir = java.nio.file.Files.createDirectories(dataDir.resolve("reviews").resolve(profileOf(name)));
         java.nio.file.Files.writeString(dir.resolve(name), text, StandardCharsets.UTF_8);
     }
 
+    /** The profile folder of a review file name: the text between review- and the first --. */
+    private static String profileOf(String name) {
+        String file = name.substring(name.lastIndexOf('/') + 1);
+        return file.substring("review-".length(), file.indexOf("--"));
+    }
+
     private String reviewText(String relative) throws java.io.IOException {
-        return java.nio.file.Files.readString(dataDir.resolve("reviews").resolve(relative), StandardCharsets.UTF_8);
+        Path folder = dataDir.resolve("reviews").resolve(profileOf(relative));
+        return java.nio.file.Files.readString(folder.resolve(relative), StandardCharsets.UTF_8);
     }
 
     @Test
@@ -1226,7 +1241,7 @@ class ChapterServiceTest {
         ChapterDetail[] c = profiledChapters("RvMissing", 3);
 
         assertThatThrownBy(() -> service.review(c[2].id())).isInstanceOf(ChapterReviewNotFoundException.class)
-                .hasMessageContaining("review-RvMissing--ch-3--*.md");
+                .hasMessageContaining("RvMissing/review-RvMissing--ch-3--*.md");
     }
 
     @Test
@@ -1246,7 +1261,7 @@ class ChapterServiceTest {
         service.update(c[0].id(), new ChapterUpdateRequest("Ngoại truyện I: Lần này", null));
 
         assertThat(reviewText("review-RvRename--ngoai-truyen-i--2026-11-23.md")).isEqualTo("a");
-        assertThat(dataDir.resolve("reviews/review-RvRename--ch-1--2026-11-23.md")).doesNotExist();
+        assertThat(dataDir.resolve("reviews/RvRename/review-RvRename--ch-1--2026-11-23.md")).doesNotExist();
         assertThat(reviewText("review-RvRename--ch-2--2026-11-23.md")).isEqualTo("b");
     }
 
@@ -1281,7 +1296,7 @@ class ChapterServiceTest {
         service.delete(c[1].id());
 
         assertThat(reviewText("_archive/review-RvDelete--ch-2--2026-11-23.md")).isEqualTo("b");
-        assertThat(dataDir.resolve("reviews/review-RvDelete--ch-2--2026-11-23.md")).doesNotExist();
+        assertThat(dataDir.resolve("reviews/RvDelete/review-RvDelete--ch-2--2026-11-23.md")).doesNotExist();
         assertThat(reviewText("review-RvDelete--ch-3--2026-11-23.md")).isEqualTo("c");
     }
 

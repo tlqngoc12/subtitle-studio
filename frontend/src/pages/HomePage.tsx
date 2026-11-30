@@ -200,7 +200,7 @@ export default function HomePage() {
       {confirmDialog}
       <PageHeader
         title="Get Engsub"
-        lede="Paste a YouTube link to get cleaned-up English subtitles, then download the .srt file to translate."
+        lede="Paste a YouTube link to get clean English subtitles as .srt."
       />
       <VietsubTabs>
 

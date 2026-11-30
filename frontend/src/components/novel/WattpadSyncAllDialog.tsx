@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { FilePlus, Lock, PencilLine, RefreshCw, Trash2, TriangleAlert, X, type LucideIcon } from 'lucide-react';
+import { FilePlus, PencilLine, RefreshCw, Trash2, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
@@ -23,7 +23,7 @@ import './WattpadSyncAllDialog.css';
 
 /** Parts the user may tick: the others are only shown. */
 export function selectable(status: WattpadSyncStatus): boolean {
-  return status !== 'DELETED' && status !== 'PUBLISHED' && status !== 'UP_TO_DATE';
+  return status !== 'DELETED' && status !== 'UP_TO_DATE';
 }
 
 /** What is ticked when the list opens: parts with a newer Wattpad version and parts that are new. */
@@ -36,7 +36,6 @@ const BADGES: Record<WattpadSyncStatus, { label: string; className: string; icon
   NEW_PART: { label: 'New', className: 'badge badge--done', icon: FilePlus },
   LOCAL_EDITS: { label: 'Edited in the app', className: 'badge badge--warn', icon: PencilLine },
   NOT_SYNCED: { label: 'Never synced', className: 'badge badge--warn', icon: TriangleAlert },
-  PUBLISHED: { label: 'Published', className: 'badge badge--muted', icon: Lock },
   DELETED: { label: 'Deleted on Wattpad', className: 'badge badge--muted', icon: Trash2 },
   UP_TO_DATE: null,
 };
@@ -45,7 +44,6 @@ const BADGES: Record<WattpadSyncStatus, { label: string; className: string; icon
 const WARNINGS: Partial<Record<WattpadSyncStatus, string>> = {
   LOCAL_EDITS: 'Edited in the app since the last sync',
   NOT_SYNCED: "Never synced: the app's text will be replaced",
-  PUBLISHED: 'Unpublish to sync',
 };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;

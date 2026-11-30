@@ -30,7 +30,6 @@ const PLAN: WattpadSyncPlan = {
     part({ partId: '2', title: 'Brand new', status: 'NEW_PART', chapterId: null, chapterTitle: null, lastSyncedAt: null }),
     part({ partId: '3', title: 'Edited here', status: 'LOCAL_EDITS', chapterId: 7, chapterTitle: 'Chương 3' }),
     part({ partId: '4', title: 'Same name', status: 'NOT_SYNCED', chapterId: 8, chapterTitle: 'Same name', lastSyncedAt: null }),
-    part({ partId: '5', title: 'Live', status: 'PUBLISHED', chapterId: 9, chapterTitle: 'Chương 5' }),
     part({ partId: '6', title: 'Removed', status: 'DELETED', chapterId: null, chapterTitle: null, modifiedAt: null }),
   ],
 };
@@ -59,7 +58,7 @@ beforeEach(() => {
 describe('plan rules', () => {
   it('ticks updated and new parts by default, and only parts that can be synced are selectable', () => {
     expect([...defaultSelection(PLAN.parts)]).toEqual(['1', '2']);
-    expect(PLAN.parts.map((p) => selectable(p.status))).toEqual([true, true, true, true, false, false]);
+    expect(PLAN.parts.map((p) => selectable(p.status))).toEqual([true, true, true, true, false]);
   });
 
   it('words the confirmation with the counts', () => {
@@ -87,10 +86,9 @@ describe('WattpadSyncAllDialog', () => {
     expect(check(/Brand new/)).toBeChecked();
     expect(check(/Edited here/)).not.toBeChecked();
     expect(check(/Same name/)).not.toBeChecked();
-    expect(check(/Live/)).toBeDisabled();
     expect(check(/Removed/)).toBeDisabled();
     expect(screen.getAllByRole('checkbox').map((c) => c.closest('label')!.querySelector('.wattpad-sync__title')!.textContent))
-      .toEqual(['Updated one', 'Brand new', 'Edited here', 'Same name', 'Live', 'Removed']);
+      .toEqual(['Updated one', 'Brand new', 'Edited here', 'Same name', 'Removed']);
     expect(screen.getByRole('button', { name: 'Sync 2' })).toBeEnabled();
     expect(screen.getByText('3 chapters up to date')).toBeInTheDocument();
     expect(calls.filter((c) => c.path.endsWith('/sync-plan'))).toHaveLength(1);
@@ -109,7 +107,6 @@ describe('WattpadSyncAllDialog', () => {
     const edited = check(/Edited here/).closest('label')!;
     expect(edited).toHaveTextContent('Edited in the app since the last sync');
     expect(check(/Same name/).closest('label')).toHaveTextContent("Never synced: the app's text will be replaced");
-    expect(check(/Live/).closest('label')).toHaveTextContent('Unpublish to sync');
     expect(check(/Removed/).closest('label')).toHaveTextContent('Deleted on Wattpad');
     // Every status badge starts with an icon (colour alone does not carry the meaning).
     document.querySelectorAll('.wattpad-sync__meta .badge').forEach((b) => {
@@ -118,7 +115,7 @@ describe('WattpadSyncAllDialog', () => {
   });
 
   it('says everything is up to date when nothing can be synced', async () => {
-    fakeFetch([planRoute({ upToDate: 5, parts: [PLAN.parts[4], PLAN.parts[5]] })]);
+    fakeFetch([planRoute({ upToDate: 5, parts: [PLAN.parts[4]] })]);
     const { onOpenChange } = open();
 
     expect(await screen.findByText('Everything is up to date with Wattpad.')).toBeInTheDocument();
@@ -236,7 +233,7 @@ describe('WattpadSyncAllDialog', () => {
           synced: 1, created: 0,
           failed: [
             { partId: '2', title: 'Brand new', code: 'WATTPAD_PART_EMPTY', message: 'Wattpad has no text' },
-            { partId: '3', title: 'Edited here', code: 'CHAPTER_PUBLISHED', message: 'Published' },
+            { partId: '3', title: 'Edited here', code: 'CHAPTER_MISMATCH', message: 'Changed' },
           ],
         },
       },
@@ -250,7 +247,7 @@ describe('WattpadSyncAllDialog', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('2 chapters could not be synced');
     expect(alert).toHaveTextContent('Brand new: Wattpad has no text for this part (locked, empty or removed).');
-    expect(alert).toHaveTextContent('Edited here: The chapter is Published. Unpublish it to sync.');
+    expect(alert).toHaveTextContent('Edited here: The chapter changed meanwhile. Open Sync with Wattpad again.');
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(onChanged).toHaveBeenCalledOnce();
     expect(toast.success).toHaveBeenCalledWith('Synced with Wattpad', { description: 'Synced 1, added 0' });

@@ -230,8 +230,6 @@ export function errorMessage(error: unknown, { readOnly = false }: { readOnly?: 
 /** Why one part of a Sync with Wattpad batch failed, from the `code` the server gave it (its English text otherwise). */
 export function syncFailureReason(code: string, message: string): string {
   switch (code) {
-    case 'CHAPTER_PUBLISHED':
-      return 'The chapter is Published. Unpublish it to sync.';
     case 'CHAPTER_NOT_FOUND':
       return 'The chapter no longer exists.';
     case 'CHAPTER_MISMATCH':

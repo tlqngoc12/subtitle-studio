@@ -1182,3 +1182,14 @@ Nhánh `fix/ios-filled-viewport-fit`. Chỉ đổi frontend.
 - **Nút Apply** nhỏ (cam) cạnh mỗi gợi ý trong popover Check/Review: chạm một lần là áp dụng; chip vẫn double-click/Enter.
 - **Trình sửa Vietsub:** "Reload from file" và "Reopen" chuyển vào menu `⋯` ("More actions").
 - **Khác kế hoạch:** bộ đọc dấu chặt hơn regex cũ một chút (nghiêng không mở bằng `*` đứng cạnh `*` khác) để `***` và `* * *` luôn là chữ thường.
+
+### 2026-11-30: Sáu sửa nhỏ (nhánh `fix/small-ui-and-sync`)
+
+Plan: [docs/superpowers/plans/2026-11-30-small-fixes.md](docs/superpowers/plans/2026-11-30-small-fixes.md).
+
+- **Apply không làm trang nhảy:** nhấn chuột trên nút Apply của popover Check/Review không còn chuyển focus khỏi ô chữ (`onMouseDown` chặn mặc định) và `apply` gọi `focus({ preventScroll: true })`, giống đường double-click.
+- **Review một thư mục cho mỗi truyện:** `data/reviews/<Hồ sơ>/review-<Hồ sơ>--<mã>--<ngày>[-vN].md`, kho lưu `<Hồ sơ>/_archive/`. `ChapterReviewFiles.moveFlatFiles` (gọi lúc khởi động từ `LegacyReviewFileMigrator`) xếp các file phẳng cũ vào thư mục, không bao giờ đè; đổi tên hồ sơ thì chuyển thư mục và tên file. Tên hồ sơ có `/`, `\`, `.`, `..` không có thư mục.
+- **Sync Wattpad cho chương Published:** bỏ trạng thái `PUBLISHED` và mã `CHAPTER_PUBLISHED` khỏi sync; chương vẫn Published, không tự xuất lại site. Menu "Sync from Wattpad" bật cho chương Published. Reload original vẫn chỉ Draft.
+- **Lede một dòng:** Home "Paste a YouTube link to get clean English subtitles as .srt.", Novels "Translate or write novels, then publish them chapter by chapter."; `.masthead__lede` không xuống dòng, cắt bằng dấu ba chấm.
+- **Bộ sắp xếp danh sách:** viền cam, một mũi tên hai chiều màu cam, bỏ chevron (`Select` có prop `chevron`).
+- Việc còn lại sau deploy: lần khởi động đầu sẽ xếp 62 file trong `data/reviews/` vào thư mục; kiểm tra `data/reviews/` chỉ còn thư mục.

@@ -133,7 +133,6 @@ describe('errorMessage for NOVEL_TRANSLATION_BUSY', () => {
 
 describe('syncFailureReason', () => {
   it('words the codes of a failed part, and falls back to the server text', () => {
-    expect(syncFailureReason('CHAPTER_PUBLISHED', 'x')).toBe('The chapter is Published. Unpublish it to sync.');
     expect(syncFailureReason('CHAPTER_NOT_FOUND', 'x')).toBe('The chapter no longer exists.');
     expect(syncFailureReason('CHAPTER_MISMATCH', 'x')).toContain('Open Sync with Wattpad again');
     expect(syncFailureReason('WATTPAD_PART_EMPTY', 'x')).toContain('no text for this part');

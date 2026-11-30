@@ -47,11 +47,18 @@ class OriginalSyncPlannerTest {
     }
 
     @Test
-    void aPublishedChapterIsPublishedAndNeverSelectable() {
-        WattpadSyncPlan plan = OriginalSyncPlanner.plan(List.of(part("1", "One", AFTER, false)),
+    void publishedChapterIsPlannedLikeADraft() {
+        // Changed on Wattpad, text untouched: UPDATED.
+        assertThat(only(OriginalSyncPlanner.plan(List.of(part("1", "One", AFTER, false)),
+                List.of(synced(5, "One", "1", true, "h1")))).status()).isEqualTo(SyncStatus.UPDATED);
+        // Edited in the app: LOCAL_EDITS, never silently overwritten.
+        assertThat(only(OriginalSyncPlanner.plan(List.of(part("1", "One", AFTER, false)),
+                List.of(synced(5, "One", "1", true, "edited")))).status()).isEqualTo(SyncStatus.LOCAL_EDITS);
+        // Unchanged: only counted.
+        WattpadSyncPlan unchanged = OriginalSyncPlanner.plan(List.of(part("1", "One", SYNCED, false)),
                 List.of(synced(5, "One", "1", true, "h1")));
-
-        assertThat(only(plan).status()).isEqualTo(SyncStatus.PUBLISHED);
+        assertThat(unchanged.parts()).isEmpty();
+        assertThat(unchanged.upToDate()).isEqualTo(1);
     }
 
     @Test
@@ -114,10 +121,10 @@ class OriginalSyncPlannerTest {
     }
 
     @Test
-    void aTitleMatchOnAPublishedChapterIsPublished() {
+    void aTitleMatchOnAPublishedChapterIsNotSynced() {
         assertThat(only(OriginalSyncPlanner.plan(List.of(part("1", "One")),
                 List.of(new OriginalChapterState(5, "One", true, null, null, null, null)))).status())
-                .isEqualTo(SyncStatus.PUBLISHED);
+                .isEqualTo(SyncStatus.NOT_SYNCED);
     }
 
     @Test
