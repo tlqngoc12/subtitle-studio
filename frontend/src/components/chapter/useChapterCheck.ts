@@ -228,7 +228,7 @@ export function useChapterCheck({
     const el = textRef.current;
     if (!el) return;
     setDismissed(null);
-    el.focus();
+    el.focus({ preventScroll: true }); // the page stays where it is, as with a double-click
     el.setSelectionRange(issue.start, issue.end);
     // A review passage is applied exactly as written; a check suggestion follows the capital letter of the hit.
     const replacement = reviewActive ? suggestion : adaptCase(el.value.slice(issue.start, issue.end), suggestion);

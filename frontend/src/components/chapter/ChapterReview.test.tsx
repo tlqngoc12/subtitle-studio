@@ -139,6 +139,27 @@ describe('Chapter Review', () => {
     await waitFor(() => expect(screen.getByLabelText('Chapter text')).toHaveValue(' Bonnie cười.'));
   });
 
+  it('apply button keeps focus in the text box and does not scroll', async () => {
+    const user = userEvent.setup();
+    fakeFetch([reviewRoute(), profileRoute, rulesRoute]);
+    render(<Harness />);
+    await reviewOn(user);
+    caretAt(3);
+    const area = screen.getByLabelText('Chapter text') as HTMLTextAreaElement;
+    const focus = vi.spyOn(area, 'focus');
+    const apply = await screen.findByRole('button', { name: 'Apply "Emi ghé lại gần."' });
+
+    // A press on Apply must not move focus out of the text box (no blur, no keyboard/viewport change on phones).
+    expect(fireEvent.mouseDown(apply)).toBe(false);
+    expect(fireEvent.pointerDown(apply)).toBe(true); // only the mouse focus default is cancelled
+
+    await user.click(apply);
+    await waitFor(() => expect(area).toHaveValue('Emi ghé lại gần. Bonnie cười.'));
+    expect(document.activeElement).toBe(area);
+    // Any programmatic focus must not scroll the page.
+    for (const call of focus.mock.calls) expect(call[0]).toEqual({ preventScroll: true });
+  });
+
   it('shows the not-found list', async () => {
     const user = userEvent.setup();
     fakeFetch([reviewRoute(), profileRoute, rulesRoute]);
