@@ -10,8 +10,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * At startup, renames old review files {@code review-<Profile>-ch-<reading position>-<date>.md} to the title-key
- * format. It only matches the old format, so later runs find nothing to do. Failures are logged, never thrown.
+ * At startup, moves review files left flat in {@code reviews/} into one folder per profile
+ * ({@link ChapterReviewFiles#moveFlatFiles}), and renames old files
+ * {@code review-<Profile>-ch-<reading position>-<date>.md} to the title-key format. Both only match the old layout, so
+ * later runs find nothing to do. Failures are logged, never thrown.
  */
 @Component
 public class LegacyReviewFileMigrator implements ApplicationRunner {
@@ -39,6 +41,7 @@ public class LegacyReviewFileMigrator implements ApplicationRunner {
     }
 
     void migrate() {
+        reviewFiles.moveFlatFiles();
         for (Novel novel : novels.findAll()) {
             String profile = novel.getPromptProfile();
             if (profile == null || profile.isBlank()) {
