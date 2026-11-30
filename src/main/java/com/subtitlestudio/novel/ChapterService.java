@@ -167,7 +167,7 @@ public class ChapterService {
 
     /**
      * The Wattpad story id of an original story's chapter that may be synced from Wattpad: the story must have a
-     * Wattpad link (else NovelNotWattpadException) and the chapter must be a Draft (else ChapterPublishedException).
+     * Wattpad link (else NovelNotWattpadException). A Published chapter may be synced too; it stays Published.
      */
     @Transactional(readOnly = true)
     public String syncablePart(long id) {
@@ -178,9 +178,6 @@ public class ChapterService {
         Novel n = c.getNovel();
         if (n.getSourceType() != NovelSourceType.ORIGINAL || n.getWattpadStoryId() == null) {
             throw new NovelNotWattpadException(n.getId());
-        }
-        if (c.getPublishStatus() == ChapterPublishStatus.PUBLISHED) {
-            throw new ChapterPublishedException(c.getId());
         }
         return n.getWattpadStoryId();
     }
@@ -237,9 +234,9 @@ public class ChapterService {
     }
 
     /**
-     * Replaces the whole text of a Draft chapter of a linked original story (after a sync from Wattpad) and records
+     * Replaces the whole text of a chapter (Draft or Published) of a linked original story (after a sync from Wattpad) and records
      * the sync: the part it came from (taken off another chapter of the novel that held it), the hash of the stored
-     * text, the part's modification date on Wattpad and when it happened. The title, status and everything else stay;
+     * text, the part's modification date on Wattpad and when it happened. The title, publish status and everything else stay;
      * the length is limited like a hand edit (the text column is unbounded).
      */
     @Transactional

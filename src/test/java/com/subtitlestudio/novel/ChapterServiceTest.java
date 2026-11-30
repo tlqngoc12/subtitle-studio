@@ -971,10 +971,19 @@ class ChapterServiceTest {
     }
 
     @Test
-    void syncablePartRefusesAPublishedChapterAndAStoryWithoutALink() {
+    void syncableAndReplaceOriginalTextWorkOnAPublishedChapterAndKeepItPublished() {
         long published = linkedOriginalChapter();
         setStatus(published, ChapterTranslationStatus.NONE, ChapterPublishStatus.PUBLISHED);
-        assertThatThrownBy(() -> service.syncablePart(published)).isInstanceOf(ChapterPublishedException.class);
+        assertThat(service.syncablePart(published)).isEqualTo("4242");
+
+        ChapterDetail replaced = service.replaceOriginalText(published, "Fresh text", "1552", NOW);
+
+        assertThat(replaced.text()).isEqualTo("Fresh text");
+        assertThat(replaced.publishStatus()).isEqualTo(ChapterPublishStatus.PUBLISHED);
+    }
+
+    @Test
+    void syncablePartRefusesAStoryWithoutALink() {
 
         Novel unlinked = new Novel("orig2", "Không link", NovelStatus.ONGOING, NOW);
         unlinked.setSourceType(NovelSourceType.ORIGINAL);
@@ -1157,11 +1166,10 @@ class ChapterServiceTest {
 
     @Test
     void replaceOriginalTextChecksTheChapterAgain() {
-        long id = linkedOriginalChapter();
-        setStatus(id, ChapterTranslationStatus.NONE, ChapterPublishStatus.PUBLISHED);
+        long id = service.addNumbered(novel.getId(), 7, null).id(); // a translated story is not synced from Wattpad
 
-        assertThatThrownBy(() -> service.replaceOriginalText(id, "x", "9001", null)).isInstanceOf(ChapterPublishedException.class);
-        assertThat(service.get(id).text()).isEqualTo("Old text");
+        assertThatThrownBy(() -> service.replaceOriginalText(id, "x", "9001", null)).isInstanceOf(NovelNotWattpadException.class);
+        assertThat(service.get(id).text()).isNotEqualTo("x");
     }
 
     @Test

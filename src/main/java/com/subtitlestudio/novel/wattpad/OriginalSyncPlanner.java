@@ -77,9 +77,6 @@ public final class OriginalSyncPlanner {
         if (chapter == null) {
             return SyncStatus.NEW_PART;
         }
-        if (chapter.published()) {
-            return SyncStatus.PUBLISHED;
-        }
         if (!matchedById) {
             return SyncStatus.NOT_SYNCED;
         }

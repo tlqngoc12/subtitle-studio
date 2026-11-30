@@ -154,13 +154,12 @@ export default function ChapterPage() {
             onSelect: () => void actions.translate(),
           },
         ]),
-    // An original story with a Wattpad link can copy a part of it into this chapter (Draft only).
+    // An original story with a Wattpad link can copy a part of it into this chapter (Draft or Published; it keeps its status).
     ...(original && chapter.wattpadLinked
       ? [{
           label: 'Sync from Wattpad',
           icon: RefreshCw,
           disabled: locked,
-          disabledReason: published ? 'Unpublish to sync from Wattpad.' : undefined,
           onSelect: () => setSyncOpen(true),
         }]
       : []),

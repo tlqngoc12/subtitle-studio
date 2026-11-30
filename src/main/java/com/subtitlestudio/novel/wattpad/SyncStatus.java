@@ -4,8 +4,6 @@ package com.subtitlestudio.novel.wattpad;
 public enum SyncStatus {
     /** Deleted on Wattpad: shown, never selectable. */
     DELETED,
-    /** Its chapter is Published: shown, never selectable. */
-    PUBLISHED,
     /** Synced before, text not edited in the app, no newer version on Wattpad: hidden, counted. */
     UP_TO_DATE,
     /** Synced before, text not edited in the app, Wattpad changed it since: selected by default. */

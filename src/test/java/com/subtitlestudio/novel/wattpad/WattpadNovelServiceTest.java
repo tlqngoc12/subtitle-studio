@@ -790,8 +790,9 @@ class WattpadNovelServiceTest {
                 state(10, "Six", false, null)));
 
         when(wattpad.partText("6")).thenReturn("<p>x</p>");
+        when(wattpad.partText("1")).thenReturn("<p>x</p>");
         WattpadSyncResult result = service.syncMany(6, List.of(
-                item("1", 5L),      // chapter is Published now
+                item("1", 5L),      // Published chapter: fine, it is synced like a Draft
                 item("2", 8L),      // chapter was linked to another part
                 item("3", null),    // part deleted on Wattpad
                 item("4", null),    // part already belongs to chapter 9
@@ -800,16 +801,29 @@ class WattpadNovelServiceTest {
                 item("99", null))); // not in the story
 
         assertThat(result.failed()).extracting(WattpadSyncResult.Failure::partId)
-                .containsExactly("1", "2", "3", "4", "5", "99");
+                .containsExactly("2", "3", "4", "5", "99");
         assertThat(result.failed()).extracting(WattpadSyncResult.Failure::code).containsExactly(
-                "CHAPTER_PUBLISHED", "CHAPTER_MISMATCH", "WATTPAD_PART_DELETED", "CHAPTER_MISMATCH",
+                "CHAPTER_MISMATCH", "WATTPAD_PART_DELETED", "CHAPTER_MISMATCH",
                 "CHAPTER_NOT_FOUND", "WATTPAD_PART_NOT_FOUND");
-        assertThat(result.failed().get(0).title()).isEqualTo("One");
-        verify(chapterService, never()).replaceOriginalText(eq(5L), anyString(), any(), any());
+        assertThat(result.failed().get(0).title()).isEqualTo("Two");
+        verify(chapterService).replaceOriginalText(5L, "x", "1", NOW);
         verify(chapterService, never()).replaceOriginalText(eq(8L), anyString(), any(), any());
         verify(chapterService, never()).addOriginalFromSync(anyLong(), anyString(), anyString(), anyString(), any());
-        verify(wattpad, never()).partText("1");
         verify(wattpad, never()).partText("3");
+    }
+
+    @Test
+    void syncReplacesTextOfAPublishedChapter() {
+        original(6, "396487502");
+        storyParts(part("1", "One", false));
+        when(chapterService.originalStates(6L)).thenReturn(List.of(state(5, "One", true, "1")));
+        when(wattpad.partText("1")).thenReturn("<p>New text</p>");
+
+        WattpadSyncResult result = service.syncMany(6, List.of(item("1", 5L)));
+
+        assertThat(result.synced()).isEqualTo(1);
+        assertThat(result.failed()).isEmpty();
+        verify(chapterService).replaceOriginalText(5L, "New text", "1", NOW);
     }
 
     @Test
@@ -824,14 +838,14 @@ class WattpadNovelServiceTest {
         when(wattpad.partText("3")).thenReturn("<p>Three</p>");
         when(wattpad.partText("4")).thenReturn("<p>Four</p>");
         when(chapterService.replaceOriginalText(eq(8L), anyString(), any(), any()))
-                .thenThrow(new com.subtitlestudio.novel.ChapterPublishedException(8));
+                .thenThrow(new IllegalStateException("db"));
 
         WattpadSyncResult result = service.syncMany(6, List.of(item("1", 5L), item("2", 6L), item("3", 7L),
                 item("4", 8L)));
 
         assertThat(result.synced()).isEqualTo(1);
         assertThat(result.failed()).extracting(WattpadSyncResult.Failure::code)
-                .containsExactly("WATTPAD_UNAVAILABLE", "WATTPAD_PART_EMPTY", "CHAPTER_PUBLISHED");
+                .containsExactly("WATTPAD_UNAVAILABLE", "WATTPAD_PART_EMPTY", "SYNC_FAILED");
         verify(chapterService).replaceOriginalText(7L, "Three", "3", NOW);
     }
 
@@ -939,9 +953,9 @@ class WattpadNovelServiceTest {
         when(wattpad.partText("1")).thenThrow(new WattpadUnavailableException("down"));
         assertThatThrownBy(() -> service.syncOriginal(5L, "1")).isInstanceOf(WattpadUnavailableException.class);
 
-        when(chapterService.syncablePart(6L)).thenThrow(new com.subtitlestudio.novel.ChapterPublishedException(6));
+        when(chapterService.syncablePart(6L)).thenThrow(new com.subtitlestudio.novel.NovelNotWattpadException(6));
         assertThatThrownBy(() -> service.syncOriginal(6L, "1"))
-                .isInstanceOf(com.subtitlestudio.novel.ChapterPublishedException.class);
+                .isInstanceOf(com.subtitlestudio.novel.NovelNotWattpadException.class);
         verify(chapterService, never()).replaceOriginalText(anyLong(), anyString(), any(), any());
     }
 

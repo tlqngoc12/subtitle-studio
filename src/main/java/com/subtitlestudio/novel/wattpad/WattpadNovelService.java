@@ -63,7 +63,6 @@ public class WattpadNovelService {
     static final String NO_TEXT = "Wattpad has no text for this part (locked, empty or removed).";
     static final String IMAGES_FAILED = "Wattpad images for this part could not be downloaded.";
     static final String DID_NOT_ANSWER = "Wattpad did not answer. Try again later.";
-    static final String CHAPTER_PUBLISHED = "CHAPTER_PUBLISHED";
     static final String CHAPTER_NOT_FOUND = "CHAPTER_NOT_FOUND";
     static final String CHAPTER_MISMATCH = "CHAPTER_MISMATCH";
 
@@ -279,7 +278,7 @@ public class WattpadNovelService {
 
     /**
      * Syncs the parts the user chose, in Wattpad order, with a short pause between parts. The plan is worked out again
-     * first: an item that no longer fits (its chapter is now Published, was linked to another part, is gone, or the
+     * first: an item that no longer fits (its chapter was linked to another part, is gone, or the
      * part was deleted) is reported in {@code failed} and nothing is written for it. {@code LOCAL_EDITS} and
      * {@code NOT_SYNCED} items are not refused: the user chose them and confirmed. A part that fails is reported and
      * the others go on. Only one batch runs per story at a time. Wattpad is never called inside a transaction: each
@@ -351,8 +350,6 @@ public class WattpadNovelService {
                 failed.add(failure(part, e.code(), e.getMessage()));
             } catch (WattpadUnavailableException e) {
                 failed.add(failure(part, "WATTPAD_UNAVAILABLE", DID_NOT_ANSWER));
-            } catch (com.subtitlestudio.novel.ChapterPublishedException e) {
-                failed.add(failure(part, CHAPTER_PUBLISHED, "The chapter is Published now. Unpublish it to sync."));
             } catch (RuntimeException e) {
                 log.warn("Could not sync Wattpad part {}: {}", part.id(), e.toString());
                 failed.add(failure(part, "SYNC_FAILED", "Could not save this part."));
@@ -385,9 +382,6 @@ public class WattpadNovelService {
         OriginalChapterState chapter = byId.get(item.chapterId());
         if (chapter == null) {
             return failure(part, CHAPTER_NOT_FOUND, "The chapter no longer exists.");
-        }
-        if (chapter.published()) {
-            return failure(part, CHAPTER_PUBLISHED, "The chapter is Published now. Unpublish it to sync.");
         }
         boolean linkedElsewhere = chapter.originalPartId() != null && !chapter.originalPartId().equals(part.id());
         boolean partElsewhere = holder != null && holder.id() != chapter.id();

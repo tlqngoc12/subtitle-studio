@@ -1988,14 +1988,11 @@ describe('ChapterPage: Sync from Wattpad', () => {
     expect(await menuItemNames()).not.toContain('Sync from Wattpad');
   });
 
-  it('is dimmed with a reason on a published chapter', async () => {
+  it('is available on a published chapter too', async () => {
     renderPage([linked({ publishStatus: 'PUBLISHED' })]);
     await loaded();
 
-    const item = await menuItem('Sync from Wattpad');
-
-    expect(item).toBeDisabled();
-    await expectTooltip(item.parentElement!, 'Unpublish to sync from Wattpad.');
+    expect(await menuItem('Sync from Wattpad')).not.toBeDisabled();
   });
 
   it('shows when the chapter was synced, nothing when never, and updates it after a sync', async () => {
