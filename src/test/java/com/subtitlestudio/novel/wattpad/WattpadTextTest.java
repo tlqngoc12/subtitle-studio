@@ -86,6 +86,50 @@ class WattpadTextTest {
     }
 
     @Test
+    void boldThenBoldItalicIsNestedNotAdjacent() {
+        String text = WattpadText.toPlain("<p><b>bold<i>both</i></b></p>");
+
+        assertThat(text).isEqualTo("**bold*both***");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("boldboth");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 4, true, false, false),
+                new ChapterMarkup.Span(4, 8, true, true, false));
+    }
+
+    @Test
+    void italicInsideBoldFollowedByBoldText() {
+        String text = WattpadText.toPlain("<p><b><i>a</i>b</b></p>");
+
+        assertThat(text).isEqualTo("***a*b**");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("ab");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 1, true, true, false),
+                new ChapterMarkup.Span(1, 2, true, false, false));
+    }
+
+    @Test
+    void boldInsideUnderline() {
+        String text = WattpadText.toPlain("<p><u>x<b>y</b></u></p>");
+
+        assertThat(text).isEqualTo("__x**y**__");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("xy");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 1, false, false, true),
+                new ChapterMarkup.Span(1, 2, true, false, true));
+    }
+
+    @Test
+    void adjacentDifferentMarksDoNotLeakStars() {
+        // Italic touching bold with nothing shared cannot be written in this syntax ("*a***b**" does not parse), so the
+        // innermost mark of the shorter piece is dropped; the text stays.
+        String text = WattpadText.toPlain("<p><i>a</i><b>b</b></p>");
+
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("ab");
+        assertThat(line.plain()).doesNotContain("*");
+    }
+
+    @Test
     void imagePlaceholderNeverWrapped() {
         assertThat(WattpadText.parse("<p><b>x<img src=\"u\">y</b></p>").text())
                 .isEqualTo("**x**\n\n[[image-url:0]]\n\n**y**");

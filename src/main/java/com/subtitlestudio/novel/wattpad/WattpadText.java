@@ -1,5 +1,6 @@
 package com.subtitlestudio.novel.wattpad;
 
+import com.subtitlestudio.novel.ChapterMarkup;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -124,32 +125,182 @@ public final class WattpadText {
         }
     }
 
-    /**
-     * The runs as text, one segment per line: each segment is wrapped in the marks of its run (bold, then italic, then
-     * underline outermost to innermost), with its leading and trailing spaces outside the marks, so a mark never spans
-     * a line (ChapterMarkup is per line) and a blank segment carries no marks at all.
-     */
-    private static String render(List<Run> runs, boolean marks) {
-        StringBuilder out = new StringBuilder();
+    /** One piece of a line: text (no line break) and its marks. */
+    private record Seg(String text, boolean bold, boolean italic, boolean underline) {
+        boolean has(int mark) {
+            return mark == 0 ? bold : mark == 1 ? italic : underline;
+        }
+
+        boolean marked() {
+            return bold || italic || underline;
+        }
+
+        /** Without its innermost mark (underline, else italic, else bold). */
+        Seg withoutInnermost() {
+            if (underline) {
+                return new Seg(text, bold, italic, false);
+            }
+            return italic ? new Seg(text, bold, false, false) : new Seg(text, false, false, false);
+        }
+    }
+
+    /** The runs split into lines (on every line break), each line a list of segments. */
+    private static List<List<Seg>> toLines(List<Run> runs) {
+        List<List<Seg>> lines = new ArrayList<>();
+        lines.add(new ArrayList<>());
         for (Run run : runs) {
-            String[] segments = run.text().split("\\R", -1);
-            for (int n = 0; n < segments.length; n++) {
+            String[] parts = run.text().split("\\R", -1);
+            for (int n = 0; n < parts.length; n++) {
                 if (n > 0) {
-                    out.append('\n');
+                    lines.add(new ArrayList<>());
                 }
-                String seg = segments[n];
-                String core = seg.strip();
-                if (!marks || core.isEmpty() || !(run.bold() || run.italic() || run.underline())) {
-                    out.append(seg);
-                    continue;
+                if (!parts[n].isEmpty()) {
+                    lines.get(lines.size() - 1).add(new Seg(parts[n], run.bold(), run.italic(), run.underline()));
                 }
-                int from = seg.indexOf(core);
-                String open = (run.bold() ? "**" : "") + (run.italic() ? "*" : "") + (run.underline() ? "__" : "");
-                String close = (run.underline() ? "__" : "") + (run.italic() ? "*" : "") + (run.bold() ? "**" : "");
-                out.append(seg, 0, from).append(open).append(core).append(close).append(seg.substring(from + core.length()));
             }
         }
+        return lines;
+    }
+
+    private static String plainOf(List<Seg> segs) {
+        StringBuilder sb = new StringBuilder();
+        segs.forEach(s -> sb.append(s.text()));
+        return sb.toString();
+    }
+
+    /**
+     * One line with its marks written so ChapterMarkup reads them back. The marks are nested as a tree: the mark covering most text is the
+     * outermost, ties going bold, italic, underline, and a run of neighbouring pieces that share a mark is wrapped once (so
+     * {@code <b>a<i>b</i></b>} is {@code **a*b***}, never {@code **a*****b***}). A group's leading and trailing
+     * spaces stay outside its marks and a blank group gets none. Some neighbours cannot be written in this syntax
+     * (italic touching bold with nothing shared: {@code *a***b**}); the result is checked by parsing it back and, when
+     * it does not read back as the same text and styling, the innermost mark of the shortest marked piece is dropped
+     * (its text stays) until it does.
+     */
+    private static String markedLine(List<Seg> segs) {
+        List<Seg> work = new ArrayList<>(segs);
+        while (true) {
+            String out = nest(work, 7);
+            if (readsBack(out, work)) {
+                return out;
+            }
+            int shortest = -1;
+            for (int n = 0; n < work.size(); n++) {
+                Seg s = work.get(n);
+                if (s.marked() && !s.text().isBlank() && (shortest < 0 || s.text().length() < work.get(shortest).text().length())) {
+                    shortest = n;
+                }
+            }
+            if (shortest < 0) {
+                return plainOf(work);
+            }
+            work.set(shortest, work.get(shortest).withoutInnermost());
+        }
+    }
+
+    /** Wraps the pieces in the marks of the bit set {@code remaining} (1 bold, 2 italic, 4 underline); the widest one is outermost. */
+    private static String nest(List<Seg> segs, int remaining) {
+        int mark = -1;
+        int best = 0;
+        for (int m = 0; m < 3; m++) {
+            if ((remaining & (1 << m)) == 0) {
+                continue;
+            }
+            int width = 0;
+            for (Seg seg : segs) {
+                if (seg.has(m)) {
+                    width += seg.text().strip().length();
+                }
+            }
+            if (width > best) {
+                best = width;
+                mark = m;
+            }
+        }
+        if (mark < 0) {
+            return plainOf(segs);
+        }
+        int rest = remaining & ~(1 << mark);
+        String open = mark == 0 ? "**" : mark == 1 ? "*" : "__";
+        StringBuilder out = new StringBuilder();
+        int n = 0;
+        while (n < segs.size()) {
+            boolean has = segs.get(n).has(mark);
+            int end = n;
+            while (end < segs.size() && segs.get(end).has(mark) == has) {
+                end++;
+            }
+            List<Seg> group = new ArrayList<>(segs.subList(n, end));
+            n = end;
+            if (!has) {
+                out.append(nest(group, rest));
+                continue;
+            }
+            StringBuilder lead = new StringBuilder();
+            StringBuilder trail = new StringBuilder();
+            while (!group.isEmpty() && group.get(0).text().isBlank()) {
+                lead.append(group.remove(0).text());
+            }
+            while (!group.isEmpty() && group.get(group.size() - 1).text().isBlank()) {
+                trail.insert(0, group.remove(group.size() - 1).text());
+            }
+            if (!group.isEmpty()) {
+                Seg first = group.get(0);
+                String t = first.text();
+                int k = 0;
+                while (k < t.length() && Character.isWhitespace(t.charAt(k))) {
+                    k++;
+                }
+                lead.append(t, 0, k);
+                group.set(0, new Seg(t.substring(k), first.bold(), first.italic(), first.underline()));
+                Seg last = group.get(group.size() - 1);
+                String u = last.text();
+                int m = u.length();
+                while (m > 0 && Character.isWhitespace(u.charAt(m - 1))) {
+                    m--;
+                }
+                trail.insert(0, u.substring(m));
+                group.set(group.size() - 1, new Seg(u.substring(0, m), last.bold(), last.italic(), last.underline()));
+            }
+            out.append(lead);
+            if (!group.isEmpty()) {
+                out.append(open).append(nest(group, rest)).append(open);
+            }
+            out.append(trail);
+        }
         return out.toString();
+    }
+
+    /** True when {@code line} parses back to the pieces' text with the same marks on every non-space character. */
+    private static boolean readsBack(String line, List<Seg> segs) {
+        ChapterMarkup.Line parsed = ChapterMarkup.parse(line);
+        String expected = plainOf(segs);
+        if (!parsed.plain().equals(expected)) {
+            return false;
+        }
+        int pos = 0;
+        for (Seg s : segs) {
+            for (int k = 0; k < s.text().length(); k++, pos++) {
+                if (Character.isWhitespace(s.text().charAt(k))) {
+                    continue;
+                }
+                final int at = pos;
+                boolean b = false;
+                boolean i = false;
+                boolean u = false;
+                for (ChapterMarkup.Span span : parsed.spans()) {
+                    if (span.start() <= at && at < span.end()) {
+                        b |= span.bold();
+                        i |= span.italic();
+                        u |= span.underline();
+                    }
+                }
+                if (b != s.bold() || i != s.italic() || u != s.underline()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** {@code [center] } or {@code [right] } for a block aligned that way by its style or align attribute, else "". */
@@ -171,11 +322,9 @@ public final class WattpadText {
         if (runs.isEmpty()) {
             return;
         }
-        String[] marked = render(runs, true).split("\\R", -1);
-        String[] plain = render(runs, false).split("\\R", -1);
         List<String> current = new ArrayList<>();
-        for (int n = 0; n < plain.length; n++) {
-            String cleanPlain = plain[n].strip().replaceAll("[ \\t]{2,}", " ");
+        for (List<Seg> segs : toLines(runs)) {
+            String cleanPlain = plainOf(segs).strip().replaceAll("[ \\t]{2,}", " ");
             if (cleanPlain.isEmpty()) {
                 continue;
             }
@@ -183,7 +332,7 @@ public final class WattpadText {
                 flush(out, current);
                 out.add(cleanPlain);
             } else {
-                current.add((tag == null ? "" : tag) + marked[n].strip().replaceAll("[ \\t]{2,}", " "));
+                current.add((tag == null ? "" : tag) + markedLine(segs).strip().replaceAll("[ \\t]{2,}", " "));
             }
         }
         flush(out, current);
