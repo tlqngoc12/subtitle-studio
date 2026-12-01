@@ -1,0 +1,37 @@
+/* The line numbers beside the chapter text. The gutter is as tall as the textarea (a grid row) and clips the hidden mirror. */
+.line-numbers {
+  position: relative;
+  min-width: 3ch;
+  overflow: hidden;
+  padding-right: var(--space-2);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+  pointer-events: none;
+}
+
+.line-numbers__mirror {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.line-numbers__n {
+  position: absolute;
+  right: var(--space-2);
+  line-height: var(--line-numbers-lh, 1.7);
+}
+
+.line-numbers__n--current {
+  color: var(--brand-2-ink);
+  font-weight: 700;
+}
+
+@media (min-width: 521px) {
+  .line-numbers {
+    min-width: 4ch;
+  }
+}

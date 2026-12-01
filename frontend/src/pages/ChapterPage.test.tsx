@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import highlightsSource from '../components/novel/FindHighlights.tsx?raw';
+import mirrorSource from '../components/novel/textareaMirror.ts?raw';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -436,8 +436,8 @@ describe('ChapterPage', () => {
   it('pins the chapter text copy button and keeps the textarea and the find highlights padded alike', () => {
     expect(css).toMatch(/\.chapter-text__box > \.copy-corner\s*\{[^}]*position:\s*absolute[^}]*top:[^}]*right:/);
     expect(css).toMatch(/\.chapter-text textarea\s*\{[^}]*padding-right:\s*3rem/);
-    // The highlights overlay copies the textarea's computed padding (see FindHighlights), so they stay aligned.
-    expect(highlightsSource).toContain("'paddingRight'");
+    // The highlights overlay copies the textarea's computed padding (see textareaMirror), so they stay aligned.
+    expect(mirrorSource).toContain("'paddingRight'");
   });
 
   it('saves the whole chapter text', async () => {
@@ -1523,7 +1523,8 @@ describe('ChapterPage reading width and the aligned original', () => {
   const wattpad = (over: Partial<ChapterDetail> = {}): FakeRoute =>
     get({ pages: [], text: 'Một\n\nHai\n\nBa\n\nBốn', sourceText: source, wattpadPartId: '1', sourceLanguage: 'en', ...over });
   it('sets the editor to about 72 characters wide in 17 px type', () => {
-    expect(css).toMatch(/\.chapter-text\s*\{[^}]*max-width:\s*72ch/);
+    // 72ch of text; the line-number gutter is added on top.
+    expect(css).toMatch(/\.chapter-text\s*\{[^}]*max-width:\s*calc\(72ch/);
     expect(css).toMatch(/\.chapter-text textarea\s*\{[^}]*font-size:\s*1\.0625rem/);
     expect(css).toMatch(/\.chapter-text textarea\s*\{[^}]*line-height:\s*1\.7/);
   });
@@ -1873,7 +1874,7 @@ describe('ChapterPage two columns', () => {
     const block = css.slice(css.indexOf('@media (min-width: 1024px)', css.indexOf('.chapter-columns')));
     expect(block).toMatch(/\.chapter-columns\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+minmax\(0,\s*1fr\)/);
     expect(css).toMatch(/\.chapter-columns > \.chapter-original\s*\{[^}]*max-width:\s*72ch/);
-    expect(css).toMatch(/\.chapter-text\s*\{[^}]*max-width:\s*72ch/);
+    expect(css).toMatch(/\.chapter-text\s*\{[^}]*max-width:\s*calc\(72ch/); // plus the line-number gutter
   });
 
   it('keeps the original sticky just under the bar, scrolling on its own', () => {

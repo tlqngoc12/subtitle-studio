@@ -72,8 +72,25 @@
 .chapter-text {
   /* A comfortable line (about 72 characters), centred in the page; beside the original it fills its column. */
   width: 100%;
-  max-width: 72ch;
+  /* The text keeps its 72ch; the line-number gutter (4ch + its padding) comes on top. */
+  max-width: calc(72ch + 4ch + var(--space-2));
   margin-inline: auto;
+}
+
+/* Line numbers on the left, the text box on the right; the gutter is as tall as the box. */
+.chapter-text__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.chapter-text__row > .line-numbers {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.chapter-text__row > .chapter-text__box {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 /* The box around the textarea (it carries the find highlights) must not shrink the textarea: it was a grid item. */
