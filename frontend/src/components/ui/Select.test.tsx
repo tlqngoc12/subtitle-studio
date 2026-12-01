@@ -153,3 +153,22 @@ describe('Select', () => {
     expect(rule('.select__content--frame')).toMatch(/color:\s*var\(--on-frame\)/);
   });
 });
+
+describe('Select scroll buttons', () => {
+  it('renders scroll buttons inside the list', async () => {
+    // Radix mounts a scroll button only while the viewport overflows; jsdom has no layout, so fake it.
+    const scrollHeight = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1000);
+    const clientHeight = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100);
+    try {
+      const many = Array.from({ length: 30 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }));
+      render(<Select id="long" value="v0" options={many} onChange={() => {}} />);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('combobox'));
+      await screen.findByRole('listbox');
+      expect(document.querySelector('.select__scroll')).not.toBeNull();
+    } finally {
+      scrollHeight.mockRestore();
+      clientHeight.mockRestore();
+    }
+  });
+});

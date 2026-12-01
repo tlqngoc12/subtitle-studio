@@ -1,5 +1,5 @@
 import * as RadixSelect from '@radix-ui/react-select';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import './Select.css';
 
 export interface SelectOption {
@@ -76,6 +76,9 @@ export function Select({
           sideOffset={4}
           collisionPadding={8}
         >
+          <RadixSelect.ScrollUpButton className="select__scroll">
+            <ChevronUp className="icon icon--sm" aria-hidden="true" />
+          </RadixSelect.ScrollUpButton>
           <RadixSelect.Viewport className="select__viewport">
             {options.map((o) => (
               <RadixSelect.Item key={o.value} className="select__item" value={toInternal(o.value)}>
@@ -86,6 +89,9 @@ export function Select({
               </RadixSelect.Item>
             ))}
           </RadixSelect.Viewport>
+          <RadixSelect.ScrollDownButton className="select__scroll">
+            <ChevronDown className="icon icon--sm" aria-hidden="true" />
+          </RadixSelect.ScrollDownButton>
         </RadixSelect.Content>
       </RadixSelect.Portal>
     </RadixSelect.Root>
