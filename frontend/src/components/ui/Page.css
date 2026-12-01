@@ -4,6 +4,8 @@
   margin: 0 auto;
   padding: var(--gutter) var(--gutter) var(--space-16);
   display: grid;
+  /* An `auto` column grows to the widest child's max-content and widens the whole page; this one never does. */
+  grid-template-columns: minmax(0, 1fr);
   /* Header, tabs, toolbar and content sit 24 px apart; the breadcrumbs pull themselves up to 16 px. */
   gap: var(--space-6);
 }
