@@ -28,6 +28,12 @@ class GeminiTextChapterTranslatorTest {
         server.close();
     }
 
+    @Test
+    void systemRulesAskToKeepFormattingMarks() {
+        assertThat(GeminiTextChapterTranslator.SYSTEM_RULES)
+                .contains("**", "__", "[center]", "[right]", "giữ nguyên");
+    }
+
     private GeminiTextChapterTranslator translator(List<String> fallbacks) {
         var gemini = new SubtitleStudioProperties.Gemini("k", "gemini-test-flash", Duration.ofSeconds(10),
                 Duration.ofMinutes(60), 0.3, fallbacks);

@@ -2,6 +2,7 @@ package com.subtitlestudio.novel.wattpad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.subtitlestudio.novel.ChapterMarkup;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +36,103 @@ class WattpadTextTest {
     @Test
     void otherTagsKeepTheirText() {
         assertThat(WattpadText.toPlain("<p>A <b>bold</b> and <i>soft</i> <a href=\"u\">word</a></p>"))
-                .isEqualTo("A bold and soft word");
+                .isEqualTo("A **bold** and *soft* word");
+    }
+
+    @Test
+    void strongAndEmAreBoldAndItalic() {
+        assertThat(WattpadText.toPlain("<p><strong>x</strong> <em>y</em></p>")).isEqualTo("**x** *y*");
+    }
+
+    @Test
+    void underline() {
+        assertThat(WattpadText.toPlain("<p><u>z</u></p>")).isEqualTo("__z__");
+    }
+
+    @Test
+    void nestedBoldItalic() {
+        assertThat(WattpadText.toPlain("<p><b><i>both</i></b></p>")).isEqualTo("***both***");
+        ChapterMarkup.Line line = ChapterMarkup.parse("***both***");
+        assertThat(line.spans()).hasSize(1);
+        assertThat(line.spans().get(0).bold()).isTrue();
+        assertThat(line.spans().get(0).italic()).isTrue();
+    }
+
+    @Test
+    void spacesMoveOutsideMarks() {
+        assertThat(WattpadText.toPlain("<p>a<b> bold </b>b</p>")).isEqualTo("a **bold** b");
+    }
+
+    @Test
+    void emptyOrBlankTagsAreDropped() {
+        assertThat(WattpadText.toPlain("<p>a<b></b><i> </i>b</p>")).isEqualTo("a b");
+    }
+
+    @Test
+    void boldAcrossBrIsClosedOnEachLine() {
+        assertThat(WattpadText.toPlain("<p><b>one<br>two</b></p>")).isEqualTo("**one**\n**two**");
+    }
+
+    @Test
+    void sceneBreakInsideBoldStaysPlain() {
+        assertThat(WattpadText.toPlain("<p><b>***</b></p><p>x</p>")).isEqualTo("***\n\nx");
+    }
+
+    @Test
+    void centerAndRightParagraphs() {
+        assertThat(WattpadText.toPlain("<p style=\"text-align:center\">Title</p><p style=\"text-align: right;\">Sign</p>"
+                + "<p style=\"text-align:left\">L</p>")).isEqualTo("[center] Title\n\n[right] Sign\n\nL");
+        assertThat(WattpadText.toPlain("<p align=\"center\">a<br>b</p>")).isEqualTo("[center] a\n[center] b");
+    }
+
+    @Test
+    void boldThenBoldItalicIsNestedNotAdjacent() {
+        String text = WattpadText.toPlain("<p><b>bold<i>both</i></b></p>");
+
+        assertThat(text).isEqualTo("**bold*both***");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("boldboth");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 4, true, false, false),
+                new ChapterMarkup.Span(4, 8, true, true, false));
+    }
+
+    @Test
+    void italicInsideBoldFollowedByBoldText() {
+        String text = WattpadText.toPlain("<p><b><i>a</i>b</b></p>");
+
+        assertThat(text).isEqualTo("***a*b**");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("ab");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 1, true, true, false),
+                new ChapterMarkup.Span(1, 2, true, false, false));
+    }
+
+    @Test
+    void boldInsideUnderline() {
+        String text = WattpadText.toPlain("<p><u>x<b>y</b></u></p>");
+
+        assertThat(text).isEqualTo("__x**y**__");
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("xy");
+        assertThat(line.spans()).containsExactly(new ChapterMarkup.Span(0, 1, false, false, true),
+                new ChapterMarkup.Span(1, 2, true, false, true));
+    }
+
+    @Test
+    void adjacentDifferentMarksDoNotLeakStars() {
+        // Italic touching bold with nothing shared cannot be written in this syntax ("*a***b**" does not parse), so the
+        // innermost mark of the shorter piece is dropped; the text stays.
+        String text = WattpadText.toPlain("<p><i>a</i><b>b</b></p>");
+
+        ChapterMarkup.Line line = ChapterMarkup.parse(text);
+        assertThat(line.plain()).isEqualTo("ab");
+        assertThat(line.plain()).doesNotContain("*");
+    }
+
+    @Test
+    void imagePlaceholderNeverWrapped() {
+        assertThat(WattpadText.parse("<p><b>x<img src=\"u\">y</b></p>").text())
+                .isEqualTo("**x**\n\n[[image-url:0]]\n\n**y**");
     }
 
     @Test

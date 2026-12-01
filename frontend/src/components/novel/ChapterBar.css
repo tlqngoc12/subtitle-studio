@@ -88,24 +88,24 @@
   }
 }
 
-/* Desktop: one row. Left: nav, short name, badges. Right: save state, tools, Save, menu. */
+/* Desktop: one row when it fits (nav, short name, badges on the left; save state, tools, Save, menu on the right).
+   When it does not (Review adds more buttons), the bar wraps and the actions drop as one block, still right-aligned,
+   instead of making the page wider. */
 @media (min-width: 761px) {
-  .chapter-bar {
-    flex-wrap: nowrap;
-  }
-
   .chapter-bar__name {
     flex: 0 1 auto;
   }
 
+  /* Takes the free space of its row and right-aligns its text, so the actions stay on the right. */
   .chapter-bar__state {
+    flex: 1 1 auto;
     margin-left: auto;
+    text-align: right;
     white-space: nowrap;
   }
 
-  /* The bar keeps one row for its own items and wraps only the panel under them. */
-  .chapter-bar--with-below {
-    flex-wrap: wrap;
+  .chapter-bar__actions {
+    margin-left: auto;
   }
 
   /* An empty state still takes its place, so the actions stay on the right. */

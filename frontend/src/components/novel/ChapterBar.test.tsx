@@ -190,10 +190,10 @@ describe('ChapterBar on one row', () => {
     expect(state.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('is a single non-wrapping row from 761 px, with the state and actions pushed right', () => {
+  it('is one row from 761 px when it fits (it wraps when it does not), with the state and actions pushed right', () => {
     const block = css.slice(css.indexOf('@media (min-width: 761px)', css.indexOf('.chapter-bar__state')));
-    expect(block).toMatch(/\.chapter-bar\s*\{[^}]*flex-wrap:\s*nowrap/);
     expect(block).toMatch(/\.chapter-bar__state\s*\{[^}]*margin-left:\s*auto/);
+    expect(block).toMatch(/\.chapter-bar__actions\s*\{[^}]*margin-left:\s*auto/);
   });
 
   it('has the page background and a bottom rule', () => {

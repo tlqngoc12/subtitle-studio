@@ -10,6 +10,7 @@ import { CheckPopover } from './CheckPopover';
 import { createPortal } from 'react-dom';
 import { CheckNavigator, CheckToggle } from './CheckToggle';
 import { FormatToolbar, formatShortcut } from './FormatToolbar';
+import { LineNumbers } from './LineNumbers';
 import { ReviewToggle } from './ReviewToggle';
 import { Alert } from '../ui/Alert';
 import { CopyTextButton } from './CopyTextButton';
@@ -164,33 +165,36 @@ export function ChapterTextEditor({ chapter, idBase, showOriginal, text, onTextC
             )}
           </div>
         )}
-        <div className={layered ? 'chapter-text__box chapter-text__box--finding' : 'chapter-text__box'}>
-          <CopyTextButton label="Copy chapter text" text={text} />
-          {showHits && <FindHighlights text={text} matches={hits.matches} current={hits.current} textareaRef={textRef} />}
-          {check.marking && <CheckHighlights text={text} marks={check.marks} textareaRef={textRef} boxRef={checkBox} />}
-          <textarea id={`${idBase}-text`} ref={textRef} rows={24} value={text} disabled={locked}
-            className={layered ? 'chapter-text--finding' : undefined}
-            onKeyDown={(e) => {
-              if (formatShortcut(e, locked, onTextChange)) return;
-              if (e.key === 'Escape' && check.current) {
-                e.preventDefault();
-                check.close();
-              } else if (e.key === 'Tab' && !e.shiftKey && check.current) {
-                // Focus stays in the text while typing; Tab goes to the suggestions when there are some.
-                const chip = document.querySelector<HTMLElement>('.check-popover .check-chip');
-                if (chip) {
+        <div className="chapter-text__row">
+          <div className={layered ? 'chapter-text__box chapter-text__box--finding' : 'chapter-text__box'}>
+            <CopyTextButton label="Copy chapter text" text={text} />
+            {showHits && <FindHighlights text={text} matches={hits.matches} current={hits.current} textareaRef={textRef} />}
+            {check.marking && <CheckHighlights text={text} marks={check.marks} textareaRef={textRef} boxRef={checkBox} />}
+            <textarea id={`${idBase}-text`} ref={textRef} rows={24} value={text} disabled={locked}
+              className={layered ? 'chapter-text--finding' : undefined}
+              onKeyDown={(e) => {
+                if (formatShortcut(e, locked, onTextChange)) return;
+                if (e.key === 'Escape' && check.current) {
                   e.preventDefault();
-                  chip.focus();
+                  check.close();
+                } else if (e.key === 'Tab' && !e.shiftKey && check.current) {
+                  // Focus stays in the text while typing; Tab goes to the suggestions when there are some.
+                  const chip = document.querySelector<HTMLElement>('.check-popover .check-chip');
+                  if (chip) {
+                    e.preventDefault();
+                    chip.focus();
+                  }
                 }
-              }
-            }}
-            onChange={(e) => {
-              onTextChange(e.target.value);
-              trackCaret(e.currentTarget);
-            }}
-            onSelect={(e) => trackCaret(e.currentTarget)}
-            onKeyUp={(e) => trackCaret(e.currentTarget)}
-            onClick={(e) => trackCaret(e.currentTarget)} />
+              }}
+              onChange={(e) => {
+                onTextChange(e.target.value);
+                trackCaret(e.currentTarget);
+              }}
+              onSelect={(e) => trackCaret(e.currentTarget)}
+              onKeyUp={(e) => trackCaret(e.currentTarget)}
+              onClick={(e) => trackCaret(e.currentTarget)} />
+          </div>
+          <LineNumbers text={text} textareaRef={textRef} />
         </div>
         <AddCheckRuleDialog
           open={ruleOpen}

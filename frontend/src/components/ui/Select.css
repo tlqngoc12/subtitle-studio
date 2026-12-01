@@ -80,6 +80,35 @@
   padding: var(--space-1);
 }
 
+/* Radix injects `scrollbar-width: none` and a hidden ::-webkit-scrollbar on its viewport and expects scroll
+   buttons instead. Show a thin scrollbar as well (the attribute selector beats Radix's rule). */
+.select__content .select__viewport[data-radix-select-viewport] {
+  scrollbar-width: thin;
+}
+
+.select__content .select__viewport[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+}
+
+.select__content .select__viewport[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 4px;
+}
+
+.select__scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  cursor: default;
+  color: var(--muted);
+}
+
+.select__content--frame .select__scroll {
+  color: var(--on-frame);
+}
+
 .select__item {
   display: flex;
   align-items: center;
