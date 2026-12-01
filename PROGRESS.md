@@ -1193,3 +1193,12 @@ Plan: [docs/superpowers/plans/2026-11-30-small-fixes.md](docs/superpowers/plans/
 - **Lede một dòng:** Home "Paste a YouTube link to get clean English subtitles as .srt.", Novels "Translate or write novels, then publish them chapter by chapter."; `.masthead__lede` không xuống dòng, cắt bằng dấu ba chấm.
 - **Bộ sắp xếp danh sách:** viền cam, một mũi tên hai chiều màu cam, bỏ chevron (`Select` có prop `chevron`).
 - Việc còn lại sau deploy: lần khởi động đầu sẽ xếp 62 file trong `data/reviews/` vào thư mục; kiểm tra `data/reviews/` chỉ còn thư mục.
+
+### 2026-12-01: Trau chuốt trang chương (nhánh `fix/chapter-editor-polish`)
+
+Spec: [docs/superpowers/specs/2026-12-01-chapter-editor-polish-design.md](docs/superpowers/specs/2026-12-01-chapter-editor-polish-design.md). Plan: [docs/superpowers/plans/2026-12-01-chapter-editor-polish.md](docs/superpowers/plans/2026-12-01-chapter-editor-polish.md).
+
+- **Dropdown dài:** `Select` hiện thanh cuộn mảnh và nút cuộn lên/xuống (ghi đè CSS ẩn thanh cuộn của Radix).
+- **Số dòng:** ô Chapter text có cột số dòng bên trái (dòng thật, tính từ 1, dòng trống cũng đếm; dòng dài xuống hàng chỉ có số ở hàng đầu).
+- **Review không làm trang tràn ngang:** `.page` dùng cột `minmax(0, 1fr)`, thanh chương cho phép xuống hàng.
+- **Giữ định dạng Wattpad:** `WattpadText` đổi đậm/nghiêng/gạch chân/căn giữa-phải sang chapter markup; Gemini được dặn giữ các dấu này. Chương Wattpad đã lấy trước đây vẫn là chữ thường cho đến khi lấy lại (Reload original / Fetch).
