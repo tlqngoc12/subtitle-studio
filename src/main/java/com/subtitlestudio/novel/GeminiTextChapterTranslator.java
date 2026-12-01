@@ -44,6 +44,8 @@ public class GeminiTextChapterTranslator implements TextChapterTranslator {
             - Giữ ngắt đoạn của bản gốc: mỗi đoạn gốc thành một đoạn dịch, cách nhau một dòng trống. Dòng ngăn cảnh \
             (như ***, * * *, ---) giữ nguyên thành một đoạn riêng.
             - Hội thoại giữ dấu ngoặc kép; dòng xuống hàng trong một đoạn giữ nguyên.
+            - Giữ nguyên dấu định dạng của bản gốc quanh phần dịch tương ứng: **đậm**, *nghiêng*, __gạch chân__, và \
+            [center] / [right] ở đầu dòng. Không thêm dấu định dạng mới.
             %s- Hồ sơ dịch bên dưới được ưu tiên về tên riêng, thuật ngữ và cách xưng hô.
             - Nếu có mục "Đoạn ngay trước", đó là phần đã dịch ngay trước văn bản này trong cùng chương: dịch tiếp \
             cho liền mạch, KHÔNG dịch lại và không lặp lại phần đó.
