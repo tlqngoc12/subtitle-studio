@@ -536,6 +536,72 @@ describe('HomePage', () => {
       expect(calls.some((c) => c.path.endsWith('/translate'))).toBe(false);
     });
 
+    describe('Replace English subtitles', () => {
+      const newCues: CueDto[] = [{ idx: 0, startMs: 1_000, endMs: 2_000, text: 'a better line' }];
+      const file = () => new File(['1\n00:00:01,000 --> 00:00:02,000\na better line\n'], 'better.srt');
+      const englishPath = `/api/videos/${ID}/english`;
+
+      it('confirms, uploads the file, reloads the cues and shows a toast', async () => {
+        const replaced: VideoDto = { ...autoVideo, cueCount: 1, subSource: 'MANUAL' };
+        const calls = fakeFetch([
+          { method: 'GET', path: '/api/videos', status: 200, body: [done] },
+          profiles,
+          { method: 'POST', path: englishPath, status: 200, body: replaced },
+          { method: 'GET', path: `/api/videos/${ID}/cues`, status: 200, body: newCues },
+        ]);
+        render(<MemoryRouter><HomePage /><AppToaster /></MemoryRouter>);
+        const result = await openFromHistory();
+
+        await user().upload(within(result).getByLabelText('Replace English subtitles'), file());
+        const dialog = await screen.findByRole('alertdialog');
+        expect(dialog).toHaveAccessibleName('Replace the English subtitles?');
+        expect(dialog).toHaveTextContent('current 2 English lines');
+        expect(dialog).toHaveTextContent('automatic Vietnamese translation and any partial translation are deleted');
+        expect(calls.some((c) => c.path === englishPath)).toBe(false);
+        await answerConfirm('Replace');
+
+        expect(await screen.findByText('English subtitles replaced')).toBeInTheDocument();
+        expect(await within(result).findByText('a better line')).toBeInTheDocument();
+        expect(within(result).getByText('1 lines')).toBeInTheDocument();
+        expect(calls.filter((c) => c.path === englishPath)).toHaveLength(1);
+      });
+
+      it('uploads nothing when the confirm is cancelled', async () => {
+        const calls = fakeFetch([{ method: 'GET', path: '/api/videos', status: 200, body: [done] }, profiles, cuesRoute]);
+        render(<MemoryRouter><HomePage /></MemoryRouter>);
+        const result = await openFromHistory();
+
+        await user().upload(within(result).getByLabelText('Replace English subtitles'), file());
+        await answerConfirm('Cancel');
+
+        expect(calls.some((c) => c.path === englishPath)).toBe(false);
+      });
+
+      it('shows the server error when the video is being translated', async () => {
+        fakeFetch([
+          { method: 'GET', path: '/api/videos', status: 200, body: [done] },
+          profiles,
+          cuesRoute,
+          { method: 'POST', path: englishPath, status: 409, body: problem(409, 'TRANSLATION_IN_PROGRESS', 'running') },
+        ]);
+        render(<MemoryRouter><HomePage /></MemoryRouter>);
+        const result = await openFromHistory();
+
+        await user().upload(within(result).getByLabelText('Replace English subtitles'), file());
+        await answerConfirm('Replace');
+
+        expect(await screen.findByText('This is already being translated.')).toBeInTheDocument();
+      });
+
+      it('is disabled while the video is being translated', async () => {
+        fakeFetch([{ method: 'GET', path: '/api/videos', status: 200, body: [translating] }, profiles, cuesRoute]);
+        render(<MemoryRouter><HomePage /></MemoryRouter>);
+        const result = await openFromHistory();
+
+        expect(within(result).getByLabelText('Replace English subtitles')).toBeDisabled();
+      });
+    });
+
     it('disables Translate again without a profile', async () => {
       fakeFetch([{ method: 'GET', path: '/api/videos', status: 200, body: [done] }, profiles, cuesRoute]);
       render(<MemoryRouter><HomePage /></MemoryRouter>);
