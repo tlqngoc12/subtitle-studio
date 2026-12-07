@@ -196,6 +196,19 @@ public class Video {
         this.translationStatus = null;
     }
 
+    /**
+     * The English cues were replaced by a user file: the track is no longer YouTube's, and nothing translated from
+     * the old English is valid, so the translation state goes back to "not translated".
+     */
+    public void englishReplaced(int cueCount) {
+        this.cueCount = cueCount;
+        this.subSource = SourceType.MANUAL;
+        this.translationStatus = null;
+        this.translationError = null;
+        this.translationProfile = null;
+        this.translationModel = null;
+    }
+
     /** The Vietsub was removed; translation state is kept. */
     public void clearVietsub() {
         this.viCueCount = 0;
