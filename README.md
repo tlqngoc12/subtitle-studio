@@ -6,6 +6,7 @@ Dán link YouTube, nhận về phụ đề tiếng Anh đã làm sạch dưới 
 - Với phụ đề tự động, khử kiểu hiển thị "cuộn" của YouTube (mỗi câu bị lặp 2–3 lần) và gộp các đoạn ngắn thành câu trọn ý.
 - Lưu lại các video đã lấy; lấy lại cùng video thì trả về ngay, không gọi YouTube lần nữa.
 - File `.srt` dùng UTF-8, CRLF, có tuỳ chọn BOM cho player cũ.
+- Muốn thay phụ đề tiếng Anh bằng file tốt hơn: ở khung kết quả bấm **Replace English subtitles**, chọn file `.srt` hoặc `.vtt` (tối đa 5 MB). App thay toàn bộ dòng Engsub trong database và ghi lại `<id>.en.srt`; Vietsub do Gemini dịch, bản dịch dở (`translate-partial`) và `<id>.vi_auto.srt` bị xoá vì dịch từ Engsub cũ, rồi bấm Translate để dịch lại. Vietsub tự upload (`vi_manual`) có timing riêng nên được giữ nguyên. Không dùng được khi video đang được dịch.
 
 Và xem video với Vietsub:
 

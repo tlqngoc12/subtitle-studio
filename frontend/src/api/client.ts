@@ -156,6 +156,13 @@ export async function getCues(id: string): Promise<CueDto[]> {
   return (await send(`/api/videos/${encodeURIComponent(id)}/cues`)).json();
 }
 
+/** Replaces the English cues with an uploaded .srt/.vtt; the AUTO Vietsub and any partial translation are deleted. */
+export async function replaceEnglish(id: string, file: File): Promise<VideoDto> {
+  const form = new FormData();
+  form.append('file', file);
+  return (await send(`/api/videos/${encodeURIComponent(id)}/english`, { method: 'POST', body: form })).json();
+}
+
 export async function deleteVideo(id: string): Promise<void> {
   await send(`/api/videos/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }

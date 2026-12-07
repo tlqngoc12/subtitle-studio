@@ -1202,3 +1202,10 @@ Spec: [docs/superpowers/specs/2026-12-01-chapter-editor-polish-design.md](docs/s
 - **Số dòng:** ô Chapter text có cột số dòng bên trái (dòng thật, tính từ 1, dòng trống cũng đếm; dòng dài xuống hàng chỉ có số ở hàng đầu).
 - **Review không làm trang tràn ngang:** `.page` dùng cột `minmax(0, 1fr)`, thanh chương cho phép xuống hàng.
 - **Giữ định dạng Wattpad:** `WattpadText` đổi đậm/nghiêng/gạch chân/căn giữa-phải sang chapter markup; Gemini được dặn giữ các dấu này. Chương Wattpad đã lấy trước đây vẫn là chữ thường cho đến khi lấy lại (Reload original / Fetch).
+
+### 2026-12-07: Thay phụ đề tiếng Anh bằng file (nhánh `feat/replace-english-subs`, không có migration)
+
+- Vấn đề: sửa tay `data/subs/<id>.en.srt` không đổi gì vì app dịch từ cue trong database. Thêm `POST /api/videos/{id}/english` (multipart, `.srt` hoặc `.vtt`, tối đa 5 MB) và nút **Replace English subtitles** ở khung kết quả trang Get Engsub (có hộp xác nhận nêu số dòng hiện tại).
+- Một transaction dưới khoá dòng: thay toàn bộ `cue` (idx từ 0), `sub_source` = MANUAL, xoá Vietsub AUTO (cue, `vi_auto.srt`), xoá bản dịch dở `translate-partial/<id>.json`, đưa trạng thái dịch về chưa dịch; sau commit ghi lại `<id>.en.srt`. Vietsub MANUAL (`vi_manual`) giữ nguyên vì có timing riêng, không phụ thuộc idx của cue tiếng Anh.
+- Lỗi: 409 khi đang dịch, 400 khi file hỏng/rỗng/không có dòng, 413 quá 5 MB, 404 video không tồn tại.
+- Test: `EnglishReplaceServiceTest`, `EnglishSubtitleControllerTest`, 4 test mới trong `HomePage.test.tsx`.

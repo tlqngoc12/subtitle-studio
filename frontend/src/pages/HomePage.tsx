@@ -11,6 +11,7 @@ import {
   getCues,
   getPromptProfiles,
   listVideos,
+  replaceEnglish,
   translateVideo,
   type CueDto,
   type PromptProfiles,
@@ -56,6 +57,7 @@ export default function HomePage() {
   const [videos, setVideos] = useState<VideoDto[] | null>(null);
   const [current, setCurrent] = useState<Current | null>(null);
   const [pending, setPending] = useState(false);
+  const [replacingEnglish, setReplacingEnglish] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<ErrorMessage | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
@@ -174,6 +176,34 @@ export default function HomePage() {
     }
   }
 
+  async function handleReplaceEnglish(video: VideoDto, file: File) {
+    const ok = await confirm({
+      title: 'Replace the English subtitles?',
+      description:
+        `The current ${video.cueCount} English lines are replaced by the lines of "${file.name}". ` +
+        'The automatic Vietnamese translation and any partial translation are deleted, so translate again afterwards. ' +
+        'An uploaded (manual) Vietsub is kept.',
+      confirmLabel: 'Replace',
+      destructive: true,
+    });
+    if (!ok) return;
+    setReplacingEnglish(true);
+    setError(null);
+    try {
+      const updated = await replaceEnglish(video.id, file);
+      replaceVideo(updated);
+      const cues = await getCues(video.id);
+      setCurrent((c) => (c?.video.id === video.id ? { video: updated, cues } : c));
+      toast.success('English subtitles replaced', {
+        description: `${video.cueCount} → ${updated.cueCount} lines`,
+      });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setReplacingEnglish(false);
+    }
+  }
+
   async function handleDelete(video: VideoDto) {
     const ok = await confirm({
       title: `Delete "${video.title}"?`,
@@ -224,6 +254,8 @@ export default function HomePage() {
             profile={profile}
             skipReason={skipReason}
             onTranslate={handleTranslate}
+            onReplaceEnglish={handleReplaceEnglish}
+            replacing={replacingEnglish}
             ref={resultRef}
           />
         )}
