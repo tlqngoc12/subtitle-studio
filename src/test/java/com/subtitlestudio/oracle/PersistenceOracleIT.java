@@ -54,7 +54,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * Persistence on real Oracle, with the real "oracle" profile (Flyway placeholders, Hibernate validate).
  * The container's URL and credentials replace the profile's datasource via @ServiceConnection.
  */
-@SpringBootTest(properties = {"SUBTITLESTUDIO_DB_USER=unused", "SUBTITLESTUDIO_DB_PASSWORD=unused"})
+// No backup schedule: the fixed clock is in the past, so the make-up backup would run at once, fail in this container
+// and leave its Data Pump master table (SS_BACKUP_*) in the schema that onlyFlywayCreatesTables lists.
+@SpringBootTest(properties = {"SUBTITLESTUDIO_DB_USER=unused", "SUBTITLESTUDIO_DB_PASSWORD=unused",
+        "subtitle-studio.backup.cron="})
 @ActiveProfiles("oracle")
 @Import({OracleTestContainer.Config.class, PersistenceOracleIT.FixedClockConfig.class})
 class PersistenceOracleIT {
