@@ -162,7 +162,7 @@ class NovelExportServiceTest {
         assertThat(names.get(0)).endsWith(".md");
         assertThat(names.get(1)).endsWith(".html");
         String heading = ChapterExportFormat.heading("Chương 3");
-        assertThat(files.get(names.get(0))).contains(ChapterExportFormat.markdown(heading, "Xin chào"));
+        assertThat(files.get(names.get(0))).isEqualTo("Xin chào");
     }
 
     @Test

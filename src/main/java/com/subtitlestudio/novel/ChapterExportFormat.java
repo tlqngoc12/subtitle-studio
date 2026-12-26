@@ -47,8 +47,9 @@ public final class ChapterExportFormat {
         return base;
     }
 
-    public static String markdown(String heading, String text) {
-        StringBuilder out = new StringBuilder("# ").append(heading).append("\n\n");
+    /** The chapter text alone: no heading, and nothing (no newline either) after its last visible character. */
+    public static String markdown(String text) {
+        StringBuilder out = new StringBuilder();
         String[] lines = normalise(text).split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) {
@@ -56,7 +57,7 @@ public final class ChapterExportFormat {
             }
             out.append(UNDERLINE.matcher(ChapterMarkup.stripTag(lines[i])).replaceAll("<u>$1</u>"));
         }
-        return out.toString();
+        return out.toString().stripTrailing();
     }
 
     public static String html(String heading, String text) {

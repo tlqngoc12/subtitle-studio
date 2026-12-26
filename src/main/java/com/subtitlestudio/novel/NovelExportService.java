@@ -73,7 +73,7 @@ public class NovelExportService {
                 Exported e = withText.get(i);
                 String heading = ChapterExportFormat.heading(e.chapter().getTitle());
                 String base = ChapterExportFormat.fileBase(e.position(), all.size(), heading);
-                add(zip, base + ".md", ChapterExportFormat.markdown(heading, e.text()));
+                add(zip, base + ".md", ChapterExportFormat.markdown(e.text()));
                 add(zip, base + ".html", ChapterExportFormat.html(heading, e.text()));
             }
         } catch (IOException e) {
@@ -103,7 +103,7 @@ public class NovelExportService {
         String base = ChapterExportFormat.fileBase(position, all.size(), heading);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
-            add(zip, base + ".md", ChapterExportFormat.markdown(heading, text));
+            add(zip, base + ".md", ChapterExportFormat.markdown(text));
             add(zip, base + ".html", ChapterExportFormat.html(heading, text));
         } catch (IOException e) {
             throw new UncheckedIOException(e);

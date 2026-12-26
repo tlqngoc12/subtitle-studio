@@ -28,7 +28,21 @@ class ChapterExportFormatTest {
 
     @Test
     void markdownKeepsTextAndNormalisesLineEnds() {
-        assertEquals("# Chapter 1\n\nA\n\n[[image:2]]\n*B*", markdown("Chapter 1", "A\r\n\r\n[[image:2]]\r\n*B*"));
+        assertEquals("A\n\n[[image:2]]\n*B*", markdown("A\r\n\r\n[[image:2]]\r\n*B*"));
+    }
+
+    @Test
+    void markdownHasNoTrailingBlankLinesOrSpaces() {
+        assertEquals("A", markdown("A\n"));
+        assertEquals("A", markdown("A\n\n\n"));
+        assertEquals("A", markdown("A\r\n\r\n"));
+        assertEquals("A", markdown("A  \n   \n\t\n"));
+        assertEquals("A", markdown("A\n[center]\n"));
+    }
+
+    @Test
+    void markdownKeepsLeadingAndInnerBlankLines() {
+        assertEquals("\nA\n\n\nB", markdown("\nA\n\n\nB\n"));
     }
 
     @Test
@@ -72,6 +86,6 @@ class ChapterExportFormatTest {
 
     @Test
     void markdownUnderlineAndTags() {
-        assertEquals("# H\n\n<u>x</u> **y**", markdown("H", "[center]__x__ **y**"));
+        assertEquals("<u>x</u> **y**", markdown("[center]__x__ **y**"));
     }
 }
