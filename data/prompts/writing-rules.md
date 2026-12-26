@@ -6,7 +6,7 @@
 - Đa dạng hóa từ vựng chỉ chuyển động cơ thể, tầm mắt, ánh nhìn và nhịp kể.
 - Cảm xúc thể hiện qua cả hành động lẫn nội tâm của nhân vật đang được theo; kết hợp hai thứ để người đọc thấy tình cảm đã tới mức nào, không chỉ dựng bằng hành động. Nhịp hay dùng là hành động → một câu nội tâm ngắn, cụ thể → hành động tiếp; đặt nội tâm ở bước ngoặt (cảm xúc lên một nấc, đổi ý, giấu điều gì), mỗi cảnh 2–3 nhịp là đủ.
 - Nội tâm (nên dùng) là suy nghĩ của chính nhân vật, bằng giọng nhân vật, cho thông tin mà hành động không nói được: mức độ so với trước ("Ba năm làm CEO, chưa có cuộc họp nào khiến em lật điện thoại lên xem giữa chừng."), cảm xúc lẫn lộn ("không biết nên vui hay nên trách mình đã chọn tấm thiệp không ký tên"), điều giấu người khác, quyết định hay ý định.
-- Lời bình của người kể (tránh hoặc gọt) là giọng tác giả chen vào dán nhãn hay tổng kết thay người đọc: nhãn chung chung ("Bonnie cảm thấy khoảng cách giữa hai người trở nên gần gũi hơn"), giải thích lại điều cảnh vừa cho thấy (sai: "Câu hỏi xuyên qua lớp bình thản của em." → đúng: "Bonnie mất nửa giây mới trả lời."), câu châm ngôn. Gọt bằng cách thay nhãn chung bằng chi tiết riêng mà vẫn giữ ý cảm xúc ("Họp với Emi cả chục lần, phải đến lúc đứng chung một cái ô em mới biết tóc cô có mùi bạc hà.").
+- Lời bình của người kể (tránh hoặc gọt) là giọng tác giả chen vào dán nhãn hay tổng kết thay người đọc: nhãn chung chung ("Connie cảm thấy khoảng cách giữa hai người trở nên gần gũi hơn"), giải thích lại điều cảnh vừa cho thấy (sai: "Câu hỏi xuyên qua lớp bình thản của em." → đúng: "Connie mất nửa giây mới trả lời."), câu châm ngôn. Gọt bằng cách thay nhãn chung bằng chi tiết riêng mà vẫn giữ ý cảm xúc ("Họp với Amy cả chục lần, phải đến lúc đứng chung một cái ô em mới biết tóc cô có mùi bạc hà.").
 - Mỗi chương có một cảnh đỉnh cảm xúc, dựng chậm và chiếm nhiều chữ nhất; cảm xúc leo thang qua ít nhất 3 nấc, mỗi nấc một chi tiết hay sự kiện cụ thể, không đi ngang một nốt suốt chương. Đẩy cảm xúc theo đúng chất thể loại của truyện (ngược thì day dứt, dằn xé; ngọt thì rung động, ngượng ngùng) bằng chi tiết riêng, phản ứng bị kìm và điều không nói ra, không bằng tính từ chồng chất hay nước mắt dễ dãi.
 - Không xả cảm xúc sớm: sau cảnh đỉnh không an ủi, hoá giải hay giải thích ý nghĩa ngay; kết chương để cảm xúc còn treo.
 - Không kết đoạn bằng một câu chốt đứng riêng một dòng để "nhấn" (kiểu "Không ai nhận ra."); mỗi chương tối đa 3 câu đứng riêng một dòng.
@@ -15,7 +15,8 @@
 - Lời thoại xuống dòng như bình thường; Lời thoại dùng ngoặc kép thẳng "…", hành động, biểu cảm của người nói nằm cùng đoạn với câu thoại của người đó, không tách thành đoạn riêng và không dính vào đoạn của người kia.
 - Không dùng các khuôn câu: "không những… mà còn", "không phải vì X, mà vì Y", "Không X. Không Y. Không Z.", chuỗi "Muốn… / Muốn… / Muốn…", "Đã từng… / Đã từng…", "Một giây. Hai giây.".
 - Hạn chế từ đệm "khẽ", "một chút", "một thoáng", "dường như", "như thể", "cảm giác", "một nhịp": mỗi từ tối đa 2 lần một chương.
-- Hạn chế nối câu bằng ", nhưng" và ", và"; mỗi đoạn tối đa một lần, ưu tiên tách câu hoặc để hành động tự tạo phép đối.
+- Không đặt dấu phẩy trước "nhưng", "rồi", "và" khi nối câu ("…, nhưng…" → "… nhưng…", "…, rồi…" → "… rồi…", "…, và…" → "… và…"); câu dài quá thì tách câu hoặc để hành động tự tạo phép đối.
+- Giờ viết theo hệ 24 giờ, không thêm sáng/chiều/tối/đêm hay AM/PM để phân biệt buổi: 10 giờ 15 sáng → "10 giờ 15", 10 giờ 15 tối → "22 giờ 15".
 - Phản ứng cơ thể phải riêng của nhân vật; "nín thở", "lồng ngực", "cổ họng nghẹn lại", "tim lỡ một nhịp", "siết các ngón tay" không quá 2 lần một chương.
 - Hồi tưởng kiểu so sánh ("Ngày ấy… Đêm nay…", "Năm năm trước… Bây giờ…") tối đa 2 lần một chương, mỗi lần phải có chi tiết mới.
 - Câu tiếng Việt tự nhiên, không dịch kiểu tiếng Anh: tránh "một cách + tính từ", "việc + động từ" mở đầu câu, "điều đó" dày đặc, "đưa ra quyết định", bị động "được" không cần thiết.
@@ -23,7 +24,28 @@
 - Không dùng dấu hai chấm trong lời dẫn để giải thích hay liệt kê ("Chỉ có một điều: …", "Họ không thấy thứ đang được trao đi: …"); viết thành câu nối hoặc tách câu. Dấu hai chấm chỉ dùng trước lời thoại hoặc tin nhắn.
 - Không câu tổng kết, không câu triết lý, không châm ngôn, nhất là ở cuối cảnh và cuối chương; kết bằng hình ảnh hoặc hành động.
 - Ưu tiên chi tiết cụ thể, hơi lạ, chỉ nơi này hoặc người này mới có (tên món, tiếng động, đồ vật) thay cho mô tả chung kiểu "căn phòng sạch sẽ, sang trọng".
-- Cho nhân vật không hoàn hảo: nói hớ, trả lời lệch câu hỏi, im ở chỗ người đọc tưởng sẽ nói; không phải câu thoại nào cũng tròn trịa.
+- Lời dẫn nhắc đến Amy bằng tên hoặc "cô", nhắc đến Connie bằng tên hoặc "em", ở mọi góc nhìn; không "nàng", không "cô ta", không dùng "cô" cho Connie. Áp dụng cho lời dẫn, không áp cho thoại. Ngoại lệ là truyện có hồ sơ riêng ghi khác (Moonbound gọi Amy là "nàng"; 99 Blooms For You do Connie kể ngôi "tôi").
+- Gọi người cha là "bố" ("bố mẹ", "hai bố con", "mộ bố"), không dùng "cha" trong cả lời dẫn lẫn lời thoại.
+- Dùng từ ngữ miền Bắc thống nhất, cả lời dẫn lẫn thoại: "vâng" (không "dạ" khi đáp lời), bố/mẹ (không ba/má), bát (chén chỉ cho trà, rượu), cốc (ly chỉ cho vang, cocktail), thìa, dĩa, quả, áo phông, muộn, ngay, xem, bảo, bọn, đắt, ví, ô; không nha, nè, hông, tụi. Bảng đầy đủ ở D:\working\fanfic\_docs\tu-vung-mien-bac.md.
+- Không đo bằng đơn vị mơ hồ hay phản ứng cơ thể sáo thay cho chi tiết thật: "chậm một nhịp", "đứng thêm một nhịp", "dừng lại một nhịp", "cách một hơi thở", "tai em nóng lên", "giọng em không cao", "giọng đều đều"…; muốn nói khoảng thời gian, khoảng cách hay cảm xúc thì dùng một việc cụ thể (em đọc hết dòng thứ hai mới trả lời; đứng gần tới mức thấy vết son trên miệng cốc; em quên tắt bếp).
+- Không chặt câu cụt liên tiếp kiểu kịch bản ("Cô không kéo. Cô chỉ đặt tay ở đó và chờ. Em tự rút tay ra."); nối bằng nhịp câu tự nhiên, câu ngắn chỉ dùng làm điểm nhấn, không quá 3 chỗ một cảnh.
+- Văn hoá Thái đúng mực: "Khun" cho người lạ, khách, cấp trên, khi muốn giữ khoảng cách; "P'" cho người lớn tuổi hơn mình (dù một tuổi), "N'" cho người nhỏ hơn; đổi danh xưng (Khun → P', quay về Khun) là một sự kiện cảm xúc, không đổi tuỳ tiện; người nhỏ hoặc địa vị thấp wai trước, tay càng cao càng kính (cằm: ngang hàng, mũi: người lớn/sếp/bố mẹ, trán: sư/Phật), người lớn đáp nhẹ hoặc gật đầu; bảng này là kiến thức cho người viết, trong chương không dùng chữ "wai" và không chép mô tả kỹ thuật ("chắp tay wai", "đầu ngón chạm cằm, hơi cúi"); viết "chắp tay chào" tự nhiên, để thái độ lộ qua việc ai chào trước, chào vội hay giữ lâu, người kia đáp hay chỉ gật đầu; chỉ nhắc độ cao của tay khi nó lệch phép và mang nghĩa. Bảng đầy đủ (danh xưng họ hàng, phép lịch sự, kreng jai, giữ mặt) ở D:\working\fanfic\_docs\van-hoa-thai.md; canon từng truyện quyết định mốc đổi xưng hô cụ thể.
+- Không mở đoạn bằng câu cụt "Tên + động từ." hay "Đồ vật + trạng thái." rồi mới vào ý ("Connie quay đi. Em không muốn…", "Amy nhìn theo. Cả buổi sáng…", "Amy đọc dòng chữ. Cô kéo ghế…", "Amy đón túi zip. Cô giơ nó lên…", "Cốc cà phê nguội ngắt. Connie không với…", "Biết. Nhưng biết không…", "Hai tiếng gõ."); gộp thành câu đủ ý ("Hai tiếng gõ cửa vang lên.", "Amy đọc dòng chữ rồi kéo ghế…", "Amy đón túi zip, cô giơ nó lên…").
+- Câu và thoại đủ thành phần, không lược kiểu tiếng Anh, áp cho MỌI câu thoại chứ không chỉ câu hỏi: "Xuống đó, em sẽ phải…" → "Nếu xuống đó, em sẽ phải…"; "Chắc muộn. Em cứ…" → "Chắc chị sẽ về muộn. Em cứ…"; "Ừ. Nhớ ăn trưa" → "Ừ, em nhớ ăn trưa". Thoại 1–3 chữ kiểu nhãn viết thành câu đủ ("Chứng từ." → "Đó là chứng từ."); hai mảnh cụt liền nhau gộp một câu ("Tôi giặt bốn lần. Bằng tay." → "Tôi đã giặt bốn lần bằng tay."; "Chữ viết của bên nhận. Có giá trị xác nhận." → "Đây là chữ viết của bên nhận, có giá trị xác nhận đấy."). Câu hỏi và câu cảm thêm tiểu từ tình thái (vậy, à, chứ, nhỉ, sao, đấy, mà…) khi nghe trống: "Em muốn đi?" → "Em muốn đi sao?"/"Em muốn đi à?", "Vậy buổi sáng?" → "Vậy buổi sáng thì sao?", "Cô định giặt áo hay nghiệm thu công trình?" → "Cô định giặt áo hay nghiệm thu công trình vậy?". Không viết mơ hồ "nói điều gì đó. Sau đó là tiếng cười"; nói rõ nghe thấy gì.
+- Xưng hô nhân vật Thái trong thoại không dùng "chị/anh/em + tên" kiểu Việt ("Chị Amy" là sai). Người không thân (đàn em trong đội, nhân viên, người lạ) gọi "Khun + tên" (cậu năm nhất đội bóng gọi "Khun Amy", không "Chị Amy"); "P'/N' + tên" chỉ dùng khi đã thân, theo canon từng truyện. Đại từ xưng hô tiếng Việt (chị – em) vẫn dùng theo canon, chỉ danh xưng đứng trước tên là phải theo Thái.
+- Hạn chế "ạ" cuối thoại: mặc định bỏ ("Vâng ạ." → "Vâng."); chỉ giữ khi người nói ở vị thế rất thấp hoặc rất trang trọng với người nghe, tối đa 3 lần một chương.
+- Hạn chế tả thao tác với điện thoại ("úp điện thoại xuống bàn", "tắt màn hình", "lật điện thoại", "cất điện thoại vào túi", "liếc màn hình"); chỉ tả khi nội dung trên máy quan trọng với cốt truyện, tối đa 2 lần một chương.
+- Tính từ miêu tả dùng từ hai tiếng, không dùng tính từ đơn một tiếng: "chậm và khô" → "chậm rãi và khô khan", "nhanh và ngắn" → "nhanh nhẹn/nhanh nhẩu và ngắn ngủi", "lạnh và run" → "lạnh lẽo và run rẩy", "yên đến mức" → "yên ắng/yên lặng đến mức".
+- Không rào bằng "vừa đủ" ("một lý do vừa đủ hợp lý" → "một lý do hợp lý", "nụ cười vừa đủ thân thiện" → "nụ cười thân thiện"); "lâu hơn một nhịp" → "lâu hơn thường lệ"/"lâu hơn bình thường"; "tháo áo khoác" → "cởi áo khoác".
+- Hạn chế tả đồ vật, quần áo; chỉ tả khi chi tiết đó phục vụ cảnh hoặc nói lên nhân vật. Không tả ngoại hình kiểu "quét camera" từ đầu đến chân (tóc, áo, váy, giày, kẹp tóc trong một đoạn); chi tiết ngoại hình chỉ xuất hiện khi nó tác động tới hành động hay ánh nhìn của nhân vật kia (nhắc chiếc kẹp tóc khi nó tuột ra, nhắc áo sơ mi khi nhân vật thấy lạnh).
+- Không dùng đồ vật để "chứng minh" tâm trạng hay tính cách theo motif sắp xếp (xoay mặt đồng hồ cho ngay, vuốt phẳng nếp áo, gạt lát gừng dưới đáy chén, đặt cốc nước bên phải tập hồ sơ); tối đa một lần một chương và phải có lý do trong cảnh.
+- Không mở cảnh bằng câu tả ánh sáng, thời tiết công thức ("Rạng sáng, rèm cửa chuyển sang màu xám nhạt", "Ánh nắng chiều xuyên qua kẽ lá", "Cơn mưa rào bất chợt ập xuống") nếu nó không dính trực tiếp tới cốt truyện.
+- Tránh liệt kê bộ ba (3 chi tiết, 3 tính từ hoặc 3 hành động liền nhau trong một câu, vd "một bài giới thiệu trôi chảy, một tràng vỗ tay đủ lớn và một tấm ảnh đẹp"); giữ 1–2 chi tiết đắt nhất.
+- Đổi nhịp câu, không để câu nào cũng đều tăm tắp đủ chủ–vị–bổ. Trong nội tâm và thoại được dùng câu tỉnh lược khi nghĩa vẫn rõ, câu ghép lơi, đoạn độc thoại chạy dài không ngắt để tạo gấp gáp; khác với lỗi lược cụt kiểu tiếng Anh làm câu tối nghĩa ở mục dưới.
+- Tránh động từ ghép gượng cho "văn chương" ("xẻ qua khu vực", "buông lơi ánh nhìn", "thu hồi cảm xúc"); dùng động từ thường ngày.
+- Thoại không dịch sát tiếng Anh ("Chắc bên kia sẽ không vui đâu", "Đừng để tôi phải tìm lỗi hộ"); không xưng "tôi" cứng nhắc giữa người ngang hàng, thân thiết (trừ khi canon chốt cách xưng); đưa khẩu ngữ và từ đệm (à, ừ, nhé, đi, chứ) vào thoại.
+- Cho nhân vật không hoàn hảo: nói hớ, trả lời lệch câu hỏi, im ở chỗ người đọc tưởng sẽ nói; không phải câu thoại nào cũng tròn trịa. Không để nhân vật lúc nào cũng lý trí, kiềm chế, biết trước biết sau; cho họ phản ứng bốc đồng, hơi luộm thuộm, suy nghĩ mâu thuẫn hoặc làm việc vô nghĩa khi bối rối.
+- Bỏ hẳn tật cử chỉ "miết" và "đếm": nhân vật không miết mép giấy, miết khăn, miết nếp áo, miết ngón cái lên tay/cổ tay/vết hằn, không đếm số (đếm tiếng gõ, đếm bậc thang, đếm tầng, đếm đồ vật, "đếm được từng…", "Một, hai, ba…") để tả bối rối, kìm nén hay chú tâm. Thay bằng hành động có mục đích trong cảnh, một câu nội tâm cụ thể hoặc thoại; "miết"/"đếm" chỉ được dùng khi đó là việc thật cốt truyện cần (gấp lá krathong phải miết nếp, thu ngân đếm tiền trả khách), tối đa 1 lần một chương.
 
 ## Cụm cấm
 - "cúi đầu"
@@ -38,6 +60,30 @@
 - "không những"
 - "Một giây. Hai giây."
 - "một cảm giác khó gọi tên"
+- "chậm một nhịp"
+- "thêm một nhịp"
+- "dừng một nhịp"
+- "lỡ một nhịp"
+- "cách một hơi thở"
+- "tai nóng lên"
+- "tai em nóng"
+- "giọng không cao"
+- "wai"
+- "vừa đủ"
+- "lâu hơn một nhịp"
+- "tháo áo khoác"
+- "trước khi mọi thứ vỡ ra"
+- "sửa giọng cho mềm"
+- "phẳng lì"
+- "ngực em nhẹ đi"
+- "sống lưng cứng lại"
+- "hơi thở nghẹn lại"
+- "tim hẫng một nhịp"
+- "mùi gỗ trầm"
+- "nụ cười nhàn nhạt"
+- "xẻ qua"
+- "buông lơi ánh nhìn"
+- "thu hồi cảm xúc"
 
 ## Chi tiết cấm
 - "đeo đồng hồ"

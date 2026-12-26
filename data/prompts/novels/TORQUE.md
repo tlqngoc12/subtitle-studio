@@ -26,19 +26,19 @@
 - Khi đã thân mật hoặc thành người yêu: đổi cách xưng một cách tự nhiên và nhất quán ("anh - em"), không quay lại cách cũ nếu không có lý do.
 - Mr. / Mrs. / Ms. / Miss + họ: "anh / ông", "bà / cô", "cô" theo tuổi và ngữ cảnh; Sir / Ma'am → "thưa ngài" / "thưa bà" hoặc "thưa thầy / cô" theo ngữ cảnh.
 - Mom / Dad / Grandma / Grandpa → "mẹ", "bố", "bà", "ông".
-- Đại từ ngôi thứ ba mặc định cho Bonnie và Emi, áp dụng cả trong lời dẫn lẫn khi nhân vật khác nhắc tới họ. Quy tắc này ưu tiên hơn quy tắc he / she chung:
-  - Bonnie: "she / her / herself" chỉ Bonnie → "em" (ví dụ "em ấy", "của em", "chính em", "mẹ em"). Tuyệt đối không dùng "cô" hay "Mẹ cô" để chỉ Bonnie trong lời dẫn.
-  - Emi: "she / her / herself" chỉ Emi → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Ví dụ: "She sighed" → "Cô thở dài".
-  - Bản gốc gọi tên ("Bonnie", "Emi") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
-  - Tiền tố xưng hô tiếng Thái: Emi gọi Bonnie là "N'Bonnie" hoặc "Nong Bonnie"; Bonnie gọi Emi là "P'Emi" hoặc "chị".
+- Đại từ ngôi thứ ba mặc định cho Connie và Amy, áp dụng cả trong lời dẫn lẫn khi nhân vật khác nhắc tới họ. Quy tắc này ưu tiên hơn quy tắc he / she chung:
+  - Connie: "she / her / herself" chỉ Connie → "em" (ví dụ "em ấy", "của em", "chính em", "mẹ em"). Tuyệt đối không dùng "cô" hay "Mẹ cô" để chỉ Connie trong lời dẫn.
+  - Amy: "she / her / herself" chỉ Amy → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Ví dụ: "She sighed" → "Cô thở dài".
+  - Bản gốc gọi tên ("Connie", "Amy") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
+  - Tiền tố xưng hô tiếng Thái: Amy gọi Connie là "N'Connie" hoặc "Nong Connie"; Connie gọi Amy là "P'Amy" hoặc "chị".
 - Cặp xưng hô cụ thể giữa các nhân vật chính:
-  - Emi → Bonnie: trong lời thoại xưng "tôi", gọi "cô".
-  - Bonnie → Emi: trong lời thoại xưng "tôi", gọi "cô".
-  - Bonnie → Mommy: xưng "con", gọi "mẹ".
-  - Emi → Earth: trong lời thoại xưng "tôi", gọi "cô".
-  - Emi → Tawan: trong lời thoại xưng "tôi", gọi "cậu".
-  - Tawan → Emi: trong lời thoại xưng "em", gọi "sếp" (từ gốc là "boss") hoặc "chị".
-  - Eart → Emi: trong lời thoại xưng "tớ", gọi "cậu"
+  - Amy → Connie: trong lời thoại xưng "tôi", gọi "cô".
+  - Connie → Amy: trong lời thoại xưng "tôi", gọi "cô".
+  - Connie → Mommy: xưng "con", gọi "mẹ".
+  - Amy → Earth: trong lời thoại xưng "tôi", gọi "cô".
+  - Amy → Tawan: trong lời thoại xưng "tôi", gọi "cậu".
+  - Tawan → Amy: trong lời thoại xưng "em", gọi "sếp" (từ gốc là "boss") hoặc "chị".
+  - Eart → Amy: trong lời thoại xưng "tớ", gọi "cậu"
 
 ## Tên riêng và thuật ngữ
 - Giữ nguyên tên người tiếng Anh, không Việt hoá; biệt danh giữ như bản gốc.
@@ -64,6 +64,6 @@
 ## Tóm tắt nội dung chính
 "Bảy ngày. Đó là cái giá của canh bạc. Bảy ngày làm nô lệ cho một nữ thợ sửa xe ở vùng Nam Quận.
 
-Valerienne Bonnie Pattraphus cứ ngỡ mình chỉ đang trốn khỏi chiếc lồng son của mẹ trong vòng một tuần. Cô không ngờ rằng bản thân lại tự bước chân vào một địa ngục khác, nơi không khí nồng nặc mùi xăng, nicotine và những ánh mắt chiếm hữu của Estrielle Emi Thasorn.
+Valerienne Connie cứ ngỡ mình chỉ đang trốn khỏi chiếc lồng son của mẹ trong vòng một tuần. Cô không ngờ rằng bản thân lại tự bước chân vào một địa ngục khác, nơi không khí nồng nặc mùi xăng, nicotine và những ánh mắt chiếm hữu của Estrielle Amy.
 
-Thế nhưng, khi lớp vỏ sứ mong manh bắt đầu rạn vỡ, Emi mới nhận ra Nữ hoàng Đường phố không đơn thuần là một chiến lợi phẩm để chinh phục. Cô ấy là một kiệt tác đã vỡ tan.
+Thế nhưng, khi lớp vỏ sứ mong manh bắt đầu rạn vỡ, Amy mới nhận ra Nữ hoàng Đường phố không đơn thuần là một chiến lợi phẩm để chinh phục. Cô ấy là một kiệt tác đã vỡ tan.

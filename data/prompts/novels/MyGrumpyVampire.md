@@ -1,8 +1,8 @@
-# Hồ sơ dịch: My Grumpy Vampire [EmiBonnie]
+# Hồ sơ dịch: My Grumpy Vampire [AmyConnie]
 
 ## Ngôn ngữ gốc
 - Ngôn ngữ gốc: tiếng Anh. Dịch sang tiếng Việt.
-- Tên truyện: "My Grumpy Vampire [EmiBonnie]" (giữ nguyên tên tiếng Anh, không dịch).
+- Tên truyện: "My Grumpy Vampire [AmyConnie]" (giữ nguyên tên tiếng Anh, không dịch).
 - Tác giả: Bukanemiamily
 - Thể loại: chưa rõ
 
@@ -15,9 +15,9 @@
 - Giữ đúng ngôi kể của từng đoạn; không tự đổi ngôi.
 
 ## Nhân vật
-- Emi - nữ chính: ma cà rồng cổ xưa, kiêu ngạo, cục cằn.
-- Bonnie - nữ chính: sinh viên con người, không dễ bị doạ.
-- Cả hai nhân vật chính đều là nữ. Không bao giờ dùng "anh", "anh ấy", "hắn", "chàng" cho Emi hay Bonnie.
+- Amy - nữ chính: ma cà rồng cổ xưa, kiêu ngạo, cục cằn.
+- Connie - nữ chính: sinh viên con người, không dễ bị doạ.
+- Cả hai nhân vật chính đều là nữ. Không bao giờ dùng "anh", "anh ấy", "hắn", "chàng" cho Amy hay Connie.
 - Bổ sung nhân vật khác khi đã rõ; sổ tay truyện tự cập nhật sau mỗi chương.
 
 ## Xưng hô
@@ -30,13 +30,13 @@
 - Mr. / Mrs. / Ms. / Miss + họ: "anh / ông", "bà / cô", "cô" theo tuổi và ngữ cảnh; Sir / Ma'am → "thưa ngài" / "thưa bà" hoặc "thưa thầy / cô" theo ngữ cảnh.
 - Mom / Dad / Grandma / Grandpa → "mẹ", "bố", "bà", "ông".
 - Cặp xưng hô giữa hai nhân vật chính (luôn áp dụng, ưu tiên hơn các quy tắc chung ở trên):
-  - Emi nói với Bonnie: Emi xưng "ta", gọi Bonnie là "ngươi".
-  - Bonnie nói với Emi: Bonnie xưng "tôi", gọi Emi là "cô".
+  - Amy nói với Connie: Amy xưng "ta", gọi Connie là "ngươi".
+  - Connie nói với Amy: Connie xưng "tôi", gọi Amy là "cô".
 - Khi lời dẫn nhắc đến hai nhân vật chính (dịch he / she / her):
-  - nhắc đến Bonnie → "em" (vd: "em vơ lấy cây chổi"); không dùng "cô ấy", "cô ta" cho Bonnie.
-  - nhắc đến Emi → "cô" (vd: "cô bước tới một bước"); không dùng "cô ta", "cô ấy", "ả", "bà ta" cho Emi.
-- Quy tắc "em" / "cô" ở trên cũng áp dụng khi nhân vật khác nhắc tới Bonnie hoặc Emi:
-  - Bản gốc gọi tên ("Bonnie", "Emi") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
+  - nhắc đến Connie → "em" (vd: "em vơ lấy cây chổi"); không dùng "cô ấy", "cô ta" cho Connie.
+  - nhắc đến Amy → "cô" (vd: "cô bước tới một bước"); không dùng "cô ta", "cô ấy", "ả", "bà ta" cho Amy.
+- Quy tắc "em" / "cô" ở trên cũng áp dụng khi nhân vật khác nhắc tới Connie hoặc Amy:
+  - Bản gốc gọi tên ("Connie", "Amy") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
   - Khi một câu nhắc cả hai người bằng "she" / "her", dựa vào ngữ cảnh để biết ai là ai. Nếu dùng "em" / "cô" vẫn dễ nhầm thì dùng tên cho rõ.
 
 ## Tên riêng và thuật ngữ
@@ -61,13 +61,13 @@
 - Không dịch tên người, biệt danh sang nghĩa tiếng Việt.
 
 ## Kiểm tra
-- "cô ta" → "cô" | "em" (Emi là "cô", Bonnie là "em"; không dùng "cô ta")
-- "bà ta" → "cô" (không dùng "bà ta" cho Emi)
-- "ả" → "cô" (không dùng "ả" cho Emi)
+- "cô ta" → "cô" | "em" (Amy là "cô", Connie là "em"; không dùng "cô ta")
+- "bà ta" → "cô" (không dùng "bà ta" cho Amy)
+- "ả" → "cô" (không dùng "ả" cho Amy)
 
 ## Tóm tắt nội dung chính
-She's ancient, arrogant, and incredibly grumpy. But ever since her fangs were stripped away, Emi the vampire has found her match in Bonnie, a struggling student who refuses to be intimidated. 
+She's ancient, arrogant, and incredibly grumpy. But ever since her fangs were stripped away, Amy the vampire has found her match in Connie, a struggling student who refuses to be intimidated. 
 
-In this tiny apartment, the predator has a master, and the rules are simple: Obey Bonnie, or sleep on the street. It was supposed to be a survival arrangement, until their hearts started breaking the rules.
+In this tiny apartment, the predator has a master, and the rules are simple: Obey Connie, or sleep on the street. It was supposed to be a survival arrangement, until their hearts started breaking the rules.
 
 story of emibonnie
