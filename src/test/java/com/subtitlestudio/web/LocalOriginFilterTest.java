@@ -1,6 +1,7 @@
 package com.subtitlestudio.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,6 +48,15 @@ class LocalOriginFilterTest {
         mvc.perform(post("/api/publish").header("Origin", "https://evil.example"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN_ORIGIN"));
+    }
+
+    /** The saved find/replace pairs are admin data, guarded like every other /api/* endpoint. */
+    @Test
+    void saved_replacements_reject_other_sites() throws Exception {
+        mvc.perform(get("/api/saved-replacements").header("Host", "evil.example")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/saved-replacements").header("Origin", "https://evil.example"))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/saved-replacements/1").header("Origin", "null")).andExpect(status().isForbidden());
     }
 
     @Test

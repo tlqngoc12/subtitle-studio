@@ -119,6 +119,8 @@ export function errorMessage(error: unknown, { readOnly = false }: { readOnly?: 
       return { title: 'Check the highlighted fields.' };
     case 'INVALID_CHAPTER':
       return { title: error.fieldErrors[0]?.message ?? 'Check the chapter title.' };
+    case 'INVALID_SAVED_REPLACEMENT':
+      return { title: 'Find and Replace with can be at most 500 characters each.' };
     case 'BANNER_FULL':
       return { title: 'The banner already has 5 novels.', hint: 'Remove one from the banner first.' };
     case 'DUPLICATE_NOVEL_SLUG':

@@ -3,6 +3,10 @@ package com.subtitlestudio.oracle;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.subtitlestudio.novel.SavedReplacement;
+import com.subtitlestudio.novel.SavedReplacementDto;
+import com.subtitlestudio.novel.SavedReplacementRepository;
+import com.subtitlestudio.novel.SavedReplacementService;
 import com.subtitlestudio.profile.BlockDto;
 import com.subtitlestudio.profile.BlockRequest;
 import com.subtitlestudio.profile.BlockType;
@@ -50,7 +54,10 @@ import org.springframework.test.context.DynamicPropertySource;
  * Persistence on real Oracle, with the real "oracle" profile (Flyway placeholders, Hibernate validate).
  * The container's URL and credentials replace the profile's datasource via @ServiceConnection.
  */
-@SpringBootTest(properties = {"SUBTITLESTUDIO_DB_USER=unused", "SUBTITLESTUDIO_DB_PASSWORD=unused"})
+// No backup schedule: the fixed clock is in the past, so the make-up backup would run at once, fail in this container
+// and leave its Data Pump master table (SS_BACKUP_*) in the schema that onlyFlywayCreatesTables lists.
+@SpringBootTest(properties = {"SUBTITLESTUDIO_DB_USER=unused", "SUBTITLESTUDIO_DB_PASSWORD=unused",
+        "subtitle-studio.backup.cron="})
 @ActiveProfiles("oracle")
 @Import({OracleTestContainer.Config.class, PersistenceOracleIT.FixedClockConfig.class})
 class PersistenceOracleIT {
@@ -77,6 +84,12 @@ class PersistenceOracleIT {
             throw new UncheckedIOException(e);
         }
     }
+
+    @Autowired
+    private SavedReplacementService savedReplacements;
+
+    @Autowired
+    private SavedReplacementRepository savedReplacementRepository;
 
     @Autowired
     private VietsubService vietsubService;
@@ -161,7 +174,7 @@ class PersistenceOracleIT {
         assertThat(jdbc.queryForList("select table_name from user_tables order by table_name", String.class))
                 .containsExactly("CUE", "T_APP_SETTING", "T_CHAPTER", "T_CHAPTER_IMAGE", "T_CHAPTER_PAGE", "T_FANFIC", "T_MEDIA", "T_NOVEL",
                         "T_PERSON", "T_PHOTO_POST", "T_PHOTO_POST_PROFILE", "T_PLAYLIST", "T_PLAYLIST_ITEM", "T_PROFILE", "T_PROFILE_BANNER_IMAGE", "T_PROFILE_BLOCK",
-                        "T_PROFILE_BLOCK_ITEM", "T_WORK", "T_WORK_CATEGORY", "T_WORK_CREDIT", "T_WORK_LINK", "VIDEO",
+                        "T_PROFILE_BLOCK_ITEM", "T_SAVED_REPLACEMENT", "T_WORK", "T_WORK_CATEGORY", "T_WORK_CREDIT", "T_WORK_LINK", "VIDEO",
                         "VI_CUE", "flyway_schema_history");
     }
 
@@ -472,5 +485,23 @@ class PersistenceOracleIT {
         Video v = new Video(id);
         v.update(title, null, 60, "en", SourceType.MANUAL, 0, AT);
         return v;
+    }
+
+    /** Oracle stores "" as NULL: the duplicate lookup and the unique key must still see "replace with nothing". */
+    @Test
+    void savedReplacementsSurviveOraclesEmptyString() {
+        SavedReplacementDto deleting = savedReplacements.save("Mai", "", false);
+        SavedReplacementDto spaces = savedReplacements.save(" ", "  ", true);
+
+        assertThat(savedReplacements.save("Mai", "", false)).isEqualTo(deleting);
+        assertThat(savedReplacements.save(" ", "  ", true)).isEqualTo(spaces);
+        assertThat(savedReplacements.list()).containsExactlyInAnyOrder(deleting, spaces);
+        assertThatThrownBy(() -> savedReplacementRepository.saveAndFlush(
+                new SavedReplacement("Mai", "", false, AT))).isInstanceOf(DataIntegrityViolationException.class);
+
+        savedReplacements.delete(deleting.id());
+        savedReplacements.delete(spaces.id());
+        savedReplacements.delete(spaces.id());
+        assertThat(savedReplacements.list()).isEmpty();
     }
 }

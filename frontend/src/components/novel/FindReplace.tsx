@@ -1,15 +1,20 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { toast } from 'sonner';
+import { saveReplacement, type SavedReplacement } from '../../api/savedReplacements';
 import { findMatches } from '../../lib/chapterText';
+import { errorMessage } from '../../lib/errors';
 import { scrollMatchIntoView } from '../../lib/scrollToMatch';
+import { toastError } from '../../lib/toast';
 import { IconButton } from '../ui/IconButton';
+import { SavedReplacements } from './SavedReplacements';
 import './FindReplace.css';
 
 /**
  * Literal find and replace over the chapter text, shown inside the sticky chapter bar. It selects matches in the textarea
  * (so the person sees them in place); Replace and Replace all change the text through `onChange`, which leaves the
- * chapter unsaved. Not a `<form>`: it sits inside the chapter page, and Enter must never submit anything around it.
+ * chapter unsaved. With Save ticked the typed pair is also remembered; a remembered pair replaces all from the list.
+ * Not a `<form>`: it sits inside the chapter page, and Enter must never submit anything around it.
  */
 export function FindReplace({
   text,
@@ -29,6 +34,7 @@ export function FindReplace({
   const [query, setQuery] = useState('');
   const [replacement, setReplacement] = useState('');
   const [matchCase, setMatchCase] = useState(false);
+  const [save, setSave] = useState(false);
   const [current, setCurrent] = useState(0);
   const findInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -79,6 +85,14 @@ export function FindReplace({
     select(at < 0 ? matches.length - 1 : at);
   }
 
+  /** With Save ticked, remembers the typed pair. Never holds the replacement back: a failure is only reported. */
+  function remember() {
+    if (!save) return;
+    saveReplacement({ find: query, replace: replacement, matchCase }).catch((e) =>
+      toastError({ title: 'Replacement not saved', hint: errorMessage(e).title }),
+    );
+  }
+
   function replaceCurrent() {
     const el = textareaRef.current;
     if (!el || none) return;
@@ -90,6 +104,7 @@ export function FindReplace({
     const m = matches[at];
     resumeAt.current = m.start + replacement.length;
     onChange(text.slice(0, m.start) + replacement + text.slice(m.end));
+    remember();
   }
 
   // The text now holds the replacement: select the match that follows it (the first one again after the last).
@@ -103,20 +118,32 @@ export function FindReplace({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per text change, with that render's matches
   }, [text]);
 
-  function replaceAll() {
-    if (none) return;
+  /** Replaces every match in `found` with `by`; the toast offers Undo. */
+  function replaceMatches(found: { start: number; end: number }[], by: string) {
     const previousText = text;
     let out = '';
     let last = 0;
-    for (const m of matches) {
-      out += text.slice(last, m.start) + replacement;
+    for (const m of found) {
+      out += text.slice(last, m.start) + by;
       last = m.end;
     }
     out += text.slice(last);
-    const count = matches.length;
     onChange(out);
     // The count is the whole message ("Replaced 12"), so it stays in the title, as the spec words it.
-    toast.success('Replaced ' + count, { action: { label: 'Undo', onClick: () => onChange(previousText) } });
+    toast.success('Replaced ' + found.length, { action: { label: 'Undo', onClick: () => onChange(previousText) } });
+  }
+
+  function replaceAll() {
+    if (none) return;
+    replaceMatches(matches, replacement);
+    remember();
+  }
+
+  /** Replace all with a saved pair; the typed fields stay as they are. */
+  function applySaved(pair: SavedReplacement) {
+    const found = findMatches(text, pair.find, pair.matchCase);
+    if (found.length === 0) toast.info('No matches');
+    else replaceMatches(found, pair.replace);
   }
 
   function close() {
@@ -178,6 +205,10 @@ export function FindReplace({
           <input type="checkbox" checked={matchCase} onChange={(e) => setMatchCase(e.target.checked)} />
           Match case
         </label>
+        <label className="find-replace__case">
+          <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+          Save
+        </label>
         <span className="find-replace__count muted" aria-live="polite">
           {shown} of {matches.length}
         </span>
@@ -186,6 +217,7 @@ export function FindReplace({
             <IconButton label="Previous match" icon={ChevronUp} size="s" disabled={none} onClick={previous} />
             <IconButton label="Next match" icon={ChevronDown} size="s" disabled={none} onClick={next} />
           </span>
+          <SavedReplacements onApply={applySaved} />
           <button type="button" className="button button--s" disabled={none} onClick={replaceCurrent}>
             Replace
           </button>

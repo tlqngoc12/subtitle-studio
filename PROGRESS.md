@@ -569,6 +569,17 @@ Nhánh `feat/editor-engsub-line`. Chỉ đổi frontend, không đổi API hay s
 - Không thêm luật `/novel-images/* 404` vào `_redirects` khi R2 tắt: tài liệu Cloudflare nói redirect luôn được áp dụng kể cả khi có file khớp và không hỗ trợ rewrite với status khác 200, nên luật đó sẽ làm cả ảnh có thật trả 404.
 - Việc user tự làm trên Cloudflare: xem README, mục *Ảnh chương trên R2*.
 
+### 2026-12-26: Export `.md` chỉ còn nội dung, lưu cặp Find / Replace with (nhánh `feat/saved-replacements`, Flyway V32)
+
+Spec: [docs/superpowers/specs/2026-12-26-export-md-and-saved-replacements-design.md](docs/superpowers/specs/2026-12-26-export-md-and-saved-replacements-design.md) (làm thẳng, không plan).
+
+- **Export `.md`:** bỏ dòng `# <tiêu đề>` và dòng trống theo sau, cắt mọi dòng trống/khoảng trắng cuối file (không có `\n` cuối). Tên file, file `.html`, dòng trống đầu và giữa chương giữ nguyên. Dấu `[18+]` nếu chỉ nằm trong tiêu đề thì giờ chỉ còn ở tên file.
+- **Saved replacements:** bảng `t_saved_replacement` dùng chung cho mọi truyện; checkbox `Save` và nút danh sách ở panel Find and replace; bấm một cặp là thay tất cả, có Undo; nút xoá là icon.
+- **Oracle:** `replace` rỗng là NULL nên tra trùng bằng query `IS NULL` riêng; có kiểm chứng trong `PersistenceOracleIT`.
+- **Thanh chương trên điện thoại:** hàng nút (có thanh định dạng, Check/Review portal vào) không xuống dòng được nên tràn ngang, `Save`/`⋯` bị cắt. Dưới 521 px thanh định dạng và Check nằm ở hàng riêng, Find/Save/`⋯` là một nhóm (`chapter-bar__buttons`); từ 521 px hàng nút tự xuống dòng. Desktop không đổi.
+- **`PersistenceOracleIT`** tắt lịch backup: đồng hồ test ở quá khứ làm make-up backup chạy ngay, export lỗi và để lại bảng `SS_BACKUP_*`. **Còn mở (code thật):** `DbExporter` không detach job Data Pump khi export lỗi giữa chừng.
+
+
 ## 8. Quyết định và lưu ý kỹ thuật
 
 - **Font Be Vietnam Pro** (thay Atkinson Hyperlegible Next): giao diện tiếng Việt cần font có đủ glyph dấu tiếng Việt. Khi đổi font phải kiểm tra `subsets` có `vietnamese`.

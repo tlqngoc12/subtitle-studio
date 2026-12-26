@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { scrollMatchIntoView } from '../../lib/scrollToMatch';
+import { fakeFetch, problem, type Call, type Route } from '../../test/fakeFetch';
 import { FindReplace } from './FindReplace';
 
 vi.mock('../../lib/scrollToMatch', () => ({ scrollMatchIntoView: vi.fn() }));
@@ -54,6 +55,9 @@ const selected = () => box().value.slice(box().selectionStart, box().selectionEn
 
 beforeEach(() => {
   vi.mocked(toast.success).mockClear();
+  vi.mocked(toast.error).mockClear();
+  vi.mocked(toast.info).mockClear();
+  vi.unstubAllGlobals();
   vi.mocked(scrollMatchIntoView).mockClear();
 });
 
@@ -286,5 +290,179 @@ describe('FindReplace closing', () => {
     await user.click(button('Next match'));
 
     expect(onOuterSubmit).not.toHaveBeenCalled();
+  });
+});
+
+const API = '/api/saved-replacements';
+const pair = (id: number, find: string, replace: string, matchCase = false) => ({ id, find, replace, matchCase });
+const listRoute = (...items: ReturnType<typeof pair>[]): Route => ({ method: 'GET', path: API, status: 200, body: items });
+const saveRoute: Route = { method: 'POST', path: API, status: 200, body: pair(1, 'Nam', 'Khoa') };
+const posted = (calls: Call[]) => calls.filter((c) => c.method === 'POST').map((c) => JSON.parse(c.body as string));
+
+async function fill(user: ReturnType<typeof userEvent.setup>, query: string, by: string) {
+  await user.type(find(), query);
+  if (by) await user.type(screen.getByLabelText('Replace with'), by);
+}
+
+const saveBox = () => screen.getByRole('checkbox', { name: 'Save' });
+const openSaved = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(button('Saved replacements'));
+  return screen.findByRole('dialog', { name: 'Saved replacements' });
+};
+
+describe('FindReplace saving a pair', () => {
+  it('has Save off by default and then never calls the API', async () => {
+    const calls = fakeFetch([saveRoute]);
+    const user = userEvent.setup();
+    render(<Harness initial="Nam, Nam, Nam" />);
+    await fill(user, 'Nam', 'Khoa');
+    expect(saveBox()).not.toBeChecked();
+
+    await user.click(button('Next match'));
+    await user.click(button('Replace'));
+    await user.click(button('Replace all'));
+
+    expect(calls).toEqual([]);
+  });
+
+  it('saves the typed pair on Replace all, untrimmed and with Match case', async () => {
+    const calls = fakeFetch([saveRoute]);
+    const user = userEvent.setup();
+    render(<Harness initial="a Nam b Nam " />);
+    await fill(user, ' Nam ', '  ');
+    await user.click(screen.getByLabelText('Match case'));
+    await user.click(saveBox());
+
+    await user.click(button('Replace all'));
+
+    expect(box().value).toBe('a  b  ');
+    expect(posted(calls)).toEqual([{ find: ' Nam ', replace: '  ', matchCase: true }]);
+  });
+
+  it('saves on Replace only once a match is really replaced', async () => {
+    const calls = fakeFetch([saveRoute]);
+    const user = userEvent.setup();
+    render(<Harness initial="Nam, Nam" />);
+    await fill(user, 'Nam', 'Khoa');
+    await user.click(saveBox());
+
+    await user.click(button('Replace')); // only selects the first match
+    expect(calls).toEqual([]);
+
+    await user.click(button('Replace'));
+    expect(box().value).toBe('Khoa, Nam');
+    expect(posted(calls)).toEqual([{ find: 'Nam', replace: 'Khoa', matchCase: false }]);
+  });
+
+  it('still replaces when saving fails, and says so', async () => {
+    fakeFetch([{ method: 'POST', path: API, status: 500, body: problem(500, 'INTERNAL_ERROR', 'boom') }]);
+    const user = userEvent.setup();
+    render(<Harness initial="Nam, Nam" />);
+    await fill(user, 'Nam', 'Khoa');
+    await user.click(saveBox());
+
+    await user.click(button('Replace all'));
+
+    expect(box().value).toBe('Khoa, Khoa');
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Replacement not saved', expect.anything()));
+  });
+});
+
+describe('FindReplace saved replacements', () => {
+  it('can be opened with an empty Find field and says when there is none', async () => {
+    fakeFetch([listRoute()]);
+    const user = userEvent.setup();
+    render(<Harness initial="abc" />);
+
+    const panel = await openSaved(user);
+
+    expect(await within(panel).findByText('No saved replacements yet.')).toBeInTheDocument();
+  });
+
+  it('lists the pairs with Aa for Match case and (delete) for an empty replacement', async () => {
+    fakeFetch([listRoute(pair(2, 'Mai', 'An', true), pair(1, 'rất', ''))]);
+    const user = userEvent.setup();
+    render(<Harness initial="abc" />);
+
+    const panel = await openSaved(user);
+
+    const items = await within(panel).findAllByRole('listitem');
+    expect(items[0]).toHaveTextContent('Mai → AnAa');
+    expect(items[1]).toHaveTextContent('rất → (delete)');
+  });
+
+  it('replaces all with a clicked pair, closes, leaves the fields alone, and Undo restores', async () => {
+    fakeFetch([listRoute(pair(1, 'Nam', 'Khoa', true))]);
+    const user = userEvent.setup();
+    render(<Harness initial="Nam, nam, Nam" />);
+    await fill(user, 'abc', 'def');
+
+    const panel = await openSaved(user);
+    await user.click(await within(panel).findByRole('button', { name: /^Nam → Khoa/ }));
+
+    expect(box().value).toBe('Khoa, nam, Khoa');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(find()).toHaveValue('abc');
+    expect(screen.getByLabelText('Replace with')).toHaveValue('def');
+    expect(screen.getByLabelText('Match case')).not.toBeChecked();
+    expect(toast.success).toHaveBeenCalledWith('Replaced 2', expect.objectContaining({ action: expect.objectContaining({ label: 'Undo' }) }));
+
+    const action = vi.mocked(toast.success).mock.calls[0][1]!.action as unknown as { onClick: () => void };
+    action.onClick();
+    expect(await screen.findByDisplayValue('Nam, nam, Nam')).toBeInTheDocument();
+  });
+
+  it('toasts "No matches" and leaves the text alone when the pair matches nothing', async () => {
+    fakeFetch([listRoute(pair(1, 'zzz', 'x'))]);
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness initial="Nam" onTextChange={onChange} />);
+
+    const panel = await openSaved(user);
+    await user.click(await within(panel).findByRole('button', { name: /^zzz/ }));
+
+    expect(toast.info).toHaveBeenCalledWith('No matches');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('deletes a pair without replacing anything', async () => {
+    const calls = fakeFetch([listRoute(pair(7, 'Nam', 'Khoa')), { method: 'DELETE', path: `${API}/7`, status: 204 }]);
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness initial="Nam" onTextChange={onChange} />);
+
+    const panel = await openSaved(user);
+    await user.click(await within(panel).findByRole('button', { name: 'Delete replacement Nam → Khoa' }));
+
+    expect(await within(panel).findByText('No saved replacements yet.')).toBeInTheDocument();
+    expect(calls.map((c) => c.method)).toEqual(['GET', 'DELETE']);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps the pair and says so when deleting fails', async () => {
+    fakeFetch([listRoute(pair(7, 'Nam', 'Khoa')), { method: 'DELETE', path: `${API}/7`, status: 500, body: problem(500, 'INTERNAL_ERROR', 'boom') }]);
+    const user = userEvent.setup();
+    render(<Harness initial="Nam" />);
+
+    const panel = await openSaved(user);
+    await user.click(await within(panel).findByRole('button', { name: 'Delete replacement Nam → Khoa' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Replacement not deleted', expect.anything()));
+    expect(within(panel).getByRole('listitem')).toBeInTheDocument();
+  });
+
+  it('Escape closes only the list, not the find panel', async () => {
+    fakeFetch([listRoute(pair(1, 'Nam', 'Khoa'))]);
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness initial="Nam" onClose={onClose} />);
+    const panel = await openSaved(user);
+    await within(panel).findByRole('listitem');
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(button('Saved replacements')).toHaveFocus();
   });
 });
