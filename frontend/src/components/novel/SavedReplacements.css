@@ -1,0 +1,58 @@
+/* The saved find/replace pairs, in a popover of the find panel. */
+.saved-replacements {
+  display: grid;
+  gap: var(--space-2);
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(60vh, var(--radix-popover-content-available-height));
+  overflow-y: auto;
+  padding: var(--space-3);
+}
+
+.saved-replacements__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.saved-replacements__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-replacements__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.saved-replacements__apply {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-m);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.saved-replacements__apply:hover,
+.saved-replacements__apply:focus-visible {
+  background: var(--hover);
+}
+
+/* Spaces are part of a pair: keep every one of them, on a tint that shows where the text starts and ends. */
+.saved-replacements__text {
+  background: var(--hover);
+  white-space: pre-wrap;
+}
