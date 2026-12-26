@@ -27,16 +27,16 @@
 - Mr. / Mrs. / Ms. / Miss + họ: "anh / ông", "bà / cô", "cô" theo tuổi và ngữ cảnh; Sir / Ma'am → "thưa ngài" / "thưa bà" hoặc "thưa thầy / cô" theo ngữ cảnh.
 - Mom / Dad / Grandma / Grandpa → "mẹ", "bố", "bà", "ông".
 - Đại từ ngôi thứ ba cho các nhân vật chính/phụ (ưu tiên hơn quy tắc he / she chung ở trên):
-  - Bonnie (Bonnie Pattraphus): "she / her / herself" chỉ Bonnie → "em" (ví dụ "em ấy", "của em", "chính em"). Tránh dùng "cô gái" hay "cô" để gọi Bonnie trong lời dẫn.
-  - Emi (Emi Thasorn): "she / her / herself" chỉ Emi → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Nhất quán dùng "cô" trong lời dẫn, không dùng "cậu". Ví dụ: "She sighed" → "Cô thở dài".
-  - Ken: trong lời dẫn và khi Emi nhắc tới Ken, dùng đại từ "hắn" (thay vì "gã" hay "anh ta").
-  - Bản gốc gọi tên ("Bonnie", "Emi") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
+  - Connie (Connie): "she / her / herself" chỉ Connie → "em" (ví dụ "em ấy", "của em", "chính em"). Tránh dùng "cô gái" hay "cô" để gọi Connie trong lời dẫn.
+  - Amy (Amy): "she / her / herself" chỉ Amy → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Nhất quán dùng "cô" trong lời dẫn, không dùng "cậu". Ví dụ: "She sighed" → "Cô thở dài".
+  - Ken: trong lời dẫn và khi Amy nhắc tới Ken, dùng đại từ "hắn" (thay vì "gã" hay "anh ta").
+  - Bản gốc gọi tên ("Connie", "Amy") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
   - Khi một câu nhắc cả hai người bằng "she" / "her", dựa vào ngữ cảnh để biết ai là ai. Nếu dùng "em" / "cô" vẫn dễ nhầm thì dùng tên cho rõ.
 - Cặp xưng hô cụ thể giữa các nhân vật chính:
-  - Emi → Bonnie: trong lời thoại xưng "tớ", gọi "cậu".
-  - Bonnie → Emi: trong lời thoại xưng "tớ", gọi "cậu".
-  - Jin → Emi: trong lời thoại xưng "tớ", gọi "cậu".
-  - Emi → Jin: trong lời thoại xưng "tớ", gọi "cậu".
+  - Amy → Connie: trong lời thoại xưng "tớ", gọi "cậu".
+  - Connie → Amy: trong lời thoại xưng "tớ", gọi "cậu".
+  - Jin → Amy: trong lời thoại xưng "tớ", gọi "cậu".
+  - Amy → Jin: trong lời thoại xưng "tớ", gọi "cậu".
 
 ## Tên riêng và thuật ngữ
 - Giữ nguyên tên người tiếng Anh, không Việt hoá; biệt danh giữ như bản gốc.
@@ -67,10 +67,10 @@
 - "bốt" → "boot" (giữ từ tiếng Anh "boot", không Việt hóa thành "bốt")
 
 ## Tóm tắt nội dung chính
-Emi Thasorn luôn tôn thờ sự ngăn nắp và kỷ luật; cô cần sự yên bình và tĩnh lặng như chính bầu không khí để thở. Ngược lại, Bonnie Pattraphus lại giống như một cơn lốc rực rỡ sắc nắng, chẳng mang lại điều gì ngoài sự hỗn độn và hương thơm phảng phất của vani vào không gian chung của hai người.
+Amy luôn tôn thờ sự ngăn nắp và kỷ luật; cô cần sự yên bình và tĩnh lặng như chính bầu không khí để thở. Ngược lại, Connie lại giống như một cơn lốc rực rỡ sắc nắng, chẳng mang lại điều gì ngoài sự hỗn độn và hương thơm phảng phất của vani vào không gian chung của hai người.
 
-Vì họ ở trong một căn phòng không có cửa hay vách ngăn, mọi thứ đều phải chia sẻ cùng nhau, kể cả những bí mật. Khi Emi bắt gặp bạn trai "hoàn hảo" của Bonnie là Ken đang ngoại tình, cô quyết định trở thành một người bảo vệ bí mật, gửi những tin nhắn ẩn danh vào đêm muộn để cảnh báo cô nàng.
+Vì họ ở trong một căn phòng không có cửa hay vách ngăn, mọi thứ đều phải chia sẻ cùng nhau, kể cả những bí mật. Khi Amy bắt gặp bạn trai "hoàn hảo" của Connie là Ken đang ngoại tình, cô quyết định trở thành một người bảo vệ bí mật, gửi những tin nhắn ẩn danh vào đêm muộn để cảnh báo cô nàng.
 
-Khi sự thật cuối cùng vạch trần và làm đảo lộn thế giới của Bonnie, Phòng 520 từ một nơi ồn ào, náo nhiệt bỗng chốc biến thành một chốn trú ẩn ngột ngạt. Giờ đây, Emi bị mắc kẹt giữa việc chỉ muốn lo chuyện bao đồng của riêng mình và sự quan tâm chân thành mà cô bắt đầu nuôi dưỡng trong những đêm tĩnh lặng, đầy ngượng ngùng ấy.
+Khi sự thật cuối cùng vạch trần và làm đảo lộn thế giới của Connie, Phòng 520 từ một nơi ồn ào, náo nhiệt bỗng chốc biến thành một chốn trú ẩn ngột ngạt. Giờ đây, Amy bị mắc kẹt giữa việc chỉ muốn lo chuyện bao đồng của riêng mình và sự quan tâm chân thành mà cô bắt đầu nuôi dưỡng trong những đêm tĩnh lặng, đầy ngượng ngùng ấy.
 
 Nhưng trong một căn phòng mà khoảng cách giữa hai người chưa đầy một mét, những bí mật vốn dĩ chẳng có chỗ nào để trốn giấu.

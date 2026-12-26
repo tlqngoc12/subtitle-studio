@@ -26,10 +26,10 @@
 - Khi đã thân mật hoặc thành người yêu: đổi cách xưng một cách tự nhiên và nhất quán ("anh - em"), không quay lại cách cũ nếu không có lý do.
 - Mr. / Mrs. / Ms. / Miss + họ: "anh / ông", "bà / cô", "cô" theo tuổi và ngữ cảnh; Sir / Ma'am → "thưa ngài" / "thưa bà" hoặc "thưa thầy / cô" theo ngữ cảnh.
 - Mom / Dad / Grandma / Grandpa → "mẹ", "bố", "bà", "ông".
-- Đại từ ngôi thứ ba mặc định cho Bonnie và Emi (nếu truyện có hai nhân vật này), áp dụng cả trong lời dẫn lẫn khi nhân vật khác nhắc tới họ. Quy tắc này ưu tiên hơn quy tắc he / she chung:
-  - Bonnie: "she / her / herself" chỉ Bonnie → "em" (ví dụ "em ấy", "của em", "chính em"). Ví dụ: "She smiled" → "Em mỉm cười".
-  - Emi: "she / her / herself" chỉ Emi → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Ví dụ: "She sighed" → "Cô thở dài".
-  - Bản gốc gọi tên ("Bonnie", "Emi") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
+- Đại từ ngôi thứ ba mặc định cho Connie và Amy (nếu truyện có hai nhân vật này), áp dụng cả trong lời dẫn lẫn khi nhân vật khác nhắc tới họ. Quy tắc này ưu tiên hơn quy tắc he / she chung:
+  - Connie: "she / her / herself" chỉ Connie → "em" (ví dụ "em ấy", "của em", "chính em"). Ví dụ: "She smiled" → "Em mỉm cười".
+  - Amy: "she / her / herself" chỉ Amy → "cô" (ví dụ "cô ấy", "của cô", "chính cô"). Ví dụ: "She sighed" → "Cô thở dài".
+  - Bản gốc gọi tên ("Connie", "Amy") thì giữ nguyên tên, không đổi tên thành đại từ "em" / "cô".
   - Khi một câu nhắc cả hai người bằng "she" / "her", dựa vào ngữ cảnh để biết ai là ai. Nếu dùng "em" / "cô" vẫn dễ nhầm thì dùng tên cho rõ.
 - Cặp xưng hô cụ thể giữa các nhân vật chính: bổ sung ở đây khi đã rõ (A → B gọi là gì, xưng gì).
 
@@ -55,8 +55,8 @@
 - Không dịch tên người, biệt danh sang nghĩa tiếng Việt.
 
 ## Tóm tắt nội dung chính
-Emi Thasorn (31 tuổi) là màn ngụy trang hoàn hảo và tinh vi nhất của Bangkok. Để cứu đế chế kinh doanh của gia đình khỏi người cha tàn nhẫn, cô buộc phải chôn giấu bản dạng của một người phụ nữ yêu thích váy vóc dưới sức ép ngột ngạt của chiếc áo định hình y tế và bộ tuxedo được may đo riêng. Giờ đây, cô mang danh “Young Master Emi” — người thừa kế lạnh lùng, có vẻ ngoài phi giới tính và luôn mang vẻ u uất của Tập đoàn Thasorn.
+Amy (31 tuổi) là màn ngụy trang hoàn hảo và tinh vi nhất của Bangkok. Để cứu đế chế kinh doanh của gia đình khỏi người bố tàn nhẫn, cô buộc phải chôn giấu bản dạng của một người phụ nữ yêu thích váy vóc dưới sức ép ngột ngạt của chiếc áo định hình y tế và bộ tuxedo được may đo riêng. Giờ đây, cô mang danh “Young Master Amy” — người thừa kế lạnh lùng, có vẻ ngoài phi giới tính và luôn mang vẻ u uất của Tập đoàn.
 
-Nhiệm vụ của cô vốn rất đơn giản: kết hôn với Bonnie Pattraphus (25 tuổi), cô tiểu thư nổi loạn, yêu nghệ thuật, để hoàn tất thương vụ sáp nhập trị giá hàng tỷ đô la. Nhưng kế hoạch lại đổ bể khi Emi đem lòng yêu chính cô gái mà mình được giao nhiệm vụ lừa dối.
+Nhiệm vụ của cô vốn rất đơn giản: kết hôn với Connie (25 tuổi), cô tiểu thư nổi loạn, yêu nghệ thuật, để hoàn tất thương vụ sáp nhập trị giá hàng tỷ đô la. Nhưng kế hoạch lại đổ bể khi Amy đem lòng yêu chính cô gái mà mình được giao nhiệm vụ lừa dối.
 
-Mắc kẹt giữa quá khứ đau đớn với người yêu cũ và tương lai đầy bất an bên người con gái gọi mình là “Prince”, Emi đang dần đánh mất chính mình.
+Mắc kẹt giữa quá khứ đau đớn với người yêu cũ và tương lai đầy bất an bên người con gái gọi mình là “Prince”, Amy đang dần đánh mất chính mình.
