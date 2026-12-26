@@ -103,6 +103,14 @@ class NovelErrors {
     }
 
 
+    @ExceptionHandler(com.subtitlestudio.novel.InvalidSavedReplacementException.class)
+    ProblemDetail invalidSavedReplacement(com.subtitlestudio.novel.InvalidSavedReplacementException e) {
+        ProblemDetail pd = ProblemDetails.problem(HttpStatus.BAD_REQUEST, "INVALID_SAVED_REPLACEMENT", e.getMessage());
+        pd.setProperty("errors", e.errors());
+        return pd;
+    }
+
+
     /** Same shape as INVALID_BLOCK: {@code errors} lists every rejected field. */
     @ExceptionHandler(InvalidChapterException.class)
     ProblemDetail invalidChapter(InvalidChapterException e) {
