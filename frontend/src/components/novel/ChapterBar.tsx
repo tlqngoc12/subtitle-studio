@@ -125,44 +125,47 @@ export function ChapterBar({
       </p>
       <div className="chapter-bar__actions">
         <div ref={checkSlotRef} className="chapter-bar__check" />
-        {tools}
-        <button
-          type="button"
-          className={unsaved ? 'button button--primary' : 'button'}
-          disabled={!canSave}
-          onClick={onSave}
-        >
-          Save
-        </button>
-        <Popover.Root open={menuOpen} onOpenChange={setMenuOpen}>
-          <Tip label="Chapter actions">
-            <Popover.Trigger asChild>
-              <button type="button" aria-label="Chapter actions" className="button button--icon">
-                <Ellipsis className="icon" aria-hidden="true" />
-              </button>
-            </Popover.Trigger>
-          </Tip>
-          <PopoverPanel className="member-menu">
-            <div className="member-menu__list">
-              {items.map((item) => (
-                // A disabled button swallows hover, so the reason's tooltip sits on a span around it.
-                <Tip key={item.label} label={item.disabledReason ?? ''} disabled={!item.disabledReason}>
-                  <span className="chapter-bar__item">
-                    <button
-                      type="button"
-                      className={item.danger ? 'member-menu__item member-menu__item--danger' : 'member-menu__item'}
-                      disabled={item.disabled || Boolean(item.disabledReason)}
-                      onClick={() => choose(item.onSelect)}
-                    >
-                      {item.icon && <item.icon className="icon" aria-hidden="true" />}
-                      {item.label}
-                    </button>
-                  </span>
-                </Tip>
-              ))}
-            </div>
-          </PopoverPanel>
-        </Popover.Root>
+        {/* One group, so find, Save and the menu stay together when the row wraps. */}
+        <div className="chapter-bar__buttons">
+          {tools}
+          <button
+            type="button"
+            className={unsaved ? 'button button--primary' : 'button'}
+            disabled={!canSave}
+            onClick={onSave}
+          >
+            Save
+          </button>
+          <Popover.Root open={menuOpen} onOpenChange={setMenuOpen}>
+            <Tip label="Chapter actions">
+              <Popover.Trigger asChild>
+                <button type="button" aria-label="Chapter actions" className="button button--icon">
+                  <Ellipsis className="icon" aria-hidden="true" />
+                </button>
+              </Popover.Trigger>
+            </Tip>
+            <PopoverPanel className="member-menu">
+              <div className="member-menu__list">
+                {items.map((item) => (
+                  // A disabled button swallows hover, so the reason's tooltip sits on a span around it.
+                  <Tip key={item.label} label={item.disabledReason ?? ''} disabled={!item.disabledReason}>
+                    <span className="chapter-bar__item">
+                      <button
+                        type="button"
+                        className={item.danger ? 'member-menu__item member-menu__item--danger' : 'member-menu__item'}
+                        disabled={item.disabled || Boolean(item.disabledReason)}
+                        onClick={() => choose(item.onSelect)}
+                      >
+                        {item.icon && <item.icon className="icon" aria-hidden="true" />}
+                        {item.label}
+                      </button>
+                    </span>
+                  </Tip>
+                ))}
+              </div>
+            </PopoverPanel>
+          </Popover.Root>
+        </div>
       </div>
       {below && <div className="chapter-bar__below">{below}</div>}
     </div>

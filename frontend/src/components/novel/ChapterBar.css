@@ -1,4 +1,5 @@
-/* The chapter editor's sticky bar. Phone first: nav and actions on one row, the save state under them. */
+/* The chapter editor's sticky bar. Phone first: nav, Find, Save and the menu on one row, the formatting (and Check)
+   controls on the next, then the save state. */
 .chapter-bar {
   position: sticky;
   top: 0;
@@ -32,7 +33,13 @@
   white-space: nowrap;
 }
 
+/* A phone is too narrow for all the actions in one group: its children are items of the bar itself. */
 .chapter-bar__actions {
+  display: contents;
+}
+
+/* Find, Save and the menu stay together, at the right of their row. */
+.chapter-bar__buttons {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -83,8 +90,13 @@
     margin-left: auto;
   }
 
+  /* Wider screens: one group again, which wraps inside itself when the row is too narrow for it. */
   .chapter-bar__actions {
-    margin-left: 0;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 }
 
@@ -132,10 +144,27 @@
 }
 
 .chapter-bar__check {
+  order: 2;
+  flex: 1 0 100%;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  row-gap: var(--space-2);
+  min-width: 0;
 }
 
 .chapter-bar__check:empty {
   display: none;
+}
+
+@media (min-width: 521px) {
+  .chapter-bar__check {
+    order: 0;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+  }
+
+  .chapter-bar__buttons {
+    margin-left: 0;
+  }
 }
