@@ -1,4 +1,4 @@
-import { Download, EyeOff, Languages, RefreshCw, Search } from 'lucide-react';
+import { Download, EyeOff, Languages, RefreshCw, Search, Upload } from 'lucide-react';
 import { useInView } from '../lib/useInView';
 import { useAdminTitle } from '../lib/useAdminTitle';
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
@@ -23,6 +23,7 @@ import { useConfirmDialog } from '../components/useConfirmDialog';
 import { exportChapter } from '../api/novels';
 import { saveBlob } from '../lib/download';
 import { errorMessage } from '../lib/errors';
+import { readChapterFile } from '../lib/importChapter';
 import { toastError } from '../lib/toast';
 import { chapterBusy } from '../lib/novelBusy';
 import { useChapterActions } from '../lib/useChapterActions';
@@ -64,6 +65,15 @@ export default function ChapterPage() {
     run: editor.run, confirm, openChapter: (id) => navigate(`/novels/${chapter?.novelId}/chapters/${id}`),
   });
 
+  const importInput = useRef<HTMLInputElement>(null);
+  // What an import reads once the file is read, and what its Undo reads later: the page as it is then, not as it was at
+  // the click. The page is reused between chapters, so the chapter is checked too; null once the page is gone.
+  const latest = useRef<{ chapterId: number; loadedId: number | undefined; text: string; blocked: boolean } | null>(null);
+  latest.current = { chapterId, loadedId: chapter?.id, text, blocked: translating || busy || syncOpen };
+  useEffect(() => () => {
+    latest.current = null;
+  }, []);
+
   // /novels/<A>/chapters/<x> for a chapter of novel B: go to the right URL (replace, so Back does not return here).
   const ownNovelId = chapter?.novelId;
   useEffect(() => {
@@ -93,6 +103,29 @@ export default function ChapterPage() {
     } catch (e) {
       toastError(errorMessage(e));
     }
+  }
+
+  /** Replaces the whole Chapter text with a .md file's content. Nothing is saved; the toast offers Undo. */
+  async function importThisChapter(file: File) {
+    const result = await readChapterFile(file);
+    const now = latest.current;
+    // Moved to another chapter, or the chapter got locked, while the file was read: leave the text alone.
+    if (!now || now.chapterId !== chapterId || now.loadedId !== chapterId || now.blocked) return;
+    if ('error' in result) {
+      toastError({ title: result.error });
+      return;
+    }
+    const previousText = now.text;
+    setText(result.text);
+    // The file name stays in the title ("Imported x.md"), as the spec words it.
+    toast.success('Imported ' + file.name, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (latest.current?.chapterId === chapterId) setText(previousText);
+        },
+      },
+    });
   }
 
   if (!chapter) {
@@ -129,6 +162,12 @@ export default function ChapterPage() {
     disabledReason: !text.trim() ? 'This chapter has no text yet.' : dirty ? 'Save your changes first.' : undefined,
     onSelect: () => void exportThisChapter(),
   };
+  const importItem: ChapterMenuItem = {
+    label: 'Import chapter',
+    icon: Upload,
+    disabled: locked,
+    onSelect: () => importInput.current?.click(),
+  };
   const menuItems: ChapterMenuItem[] = [
     ...(published
       ? [
@@ -140,11 +179,13 @@ export default function ChapterPage() {
             onSelect: () => void actions.unpublish(),
           },
           exportItem,
+          importItem,
         ]
       : original
-        ? [exportItem]
+        ? [exportItem, importItem]
         : [
           exportItem,
+          importItem,
           {
             label: chapter.translationStatus === 'NONE' ? 'Translate' : 'Translate again',
             icon: Languages,
@@ -169,6 +210,19 @@ export default function ChapterPage() {
   return (
     <Page width={showOriginal ? 'wide' : 'narrow'} className="chapter-page">
       {confirmDialog}
+      {/* Outside the ⋯ popover, which unmounts when an item is chosen. */}
+      <input
+        ref={importInput}
+        type="file"
+        accept=".md,text/markdown"
+        aria-label="Markdown file to import"
+        hidden
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = ''; // so the same file can be picked again
+          if (file) void importThisChapter(file);
+        }}
+      />
       <PageHeader
         breadcrumbs={[
           { label: 'Novels', to: '/novels' },

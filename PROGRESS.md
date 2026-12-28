@@ -1220,3 +1220,9 @@ Spec: [docs/superpowers/specs/2026-12-01-chapter-editor-polish-design.md](docs/s
 - Một transaction dưới khoá dòng: thay toàn bộ `cue` (idx từ 0), `sub_source` = MANUAL, xoá Vietsub AUTO (cue, `vi_auto.srt`), xoá bản dịch dở `translate-partial/<id>.json`, đưa trạng thái dịch về chưa dịch; sau commit ghi lại `<id>.en.srt`. Vietsub MANUAL (`vi_manual`) giữ nguyên vì có timing riêng, không phụ thuộc idx của cue tiếng Anh.
 - Lỗi: 409 khi đang dịch, 400 khi file hỏng/rỗng/không có dòng, 413 quá 5 MB, 404 video không tồn tại.
 - Test: `EnglishReplaceServiceTest`, `EnglishSubtitleControllerTest`, 4 test mới trong `HomePage.test.tsx`.
+
+### 2026-12-28: Import chapter từ file .md (nhánh `feat/import-chapter`, không có migration, chỉ frontend)
+
+- Menu ⋯ của trang chương có `Import chapter` ngay dưới `Export chapter`: chọn một file `.md`, nội dung thay toàn bộ Chapter text (BOM/CRLF được chuẩn hoá, `<u>` thành `__`), toast có Undo; chưa lưu cho tới khi bấm Save. Lỗi: không phải `.md`, file trống, không phải UTF-8.
+- Giới hạn đã biết: export bỏ `[center]`/`[right]` nên export rồi import lại mất căn lề.
+- Spec [docs/superpowers/specs/2026-12-28-import-chapter-design.md](docs/superpowers/specs/2026-12-28-import-chapter-design.md).
