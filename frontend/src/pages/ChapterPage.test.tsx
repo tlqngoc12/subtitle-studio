@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import mirrorSource from '../components/novel/textareaMirror.ts?raw';
-import { MemoryRouter, Route, Routes, useParams } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChapterDetail } from '../api/novels';
@@ -223,7 +223,7 @@ describe('ChapterPage', () => {
       renderPage([get()]);
       await loaded();
 
-      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Translate again']);
+      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Import chapter', 'Translate again']);
       const again = await menuItem('Translate again');
       expect(again).toHaveClass('member-menu__item--danger');
     });
@@ -239,20 +239,20 @@ describe('ChapterPage', () => {
       renderPage([get({ publishStatus: 'PUBLISHED' })]);
       await loaded();
 
-      expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter']);
+      expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter', 'Import chapter']);
     });
 
     it('lists Reload original on a Wattpad Draft', async () => {
       renderPage([get({ pages: [], text: 'x', sourceText: 'Src', wattpadPartId: '1', sourceLanguage: 'en' })]);
       await loaded();
 
-      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Translate again', 'Reload original']);
+      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Import chapter', 'Translate again', 'Reload original']);
     });
 
     it('gives every chapter menu item an icon', async () => {
       renderPage([get({ pages: [], text: 'x', sourceText: 'Src', wattpadPartId: '1', sourceLanguage: 'en' })]);
       await loaded();
-      for (const name of ['Export chapter', 'Translate again', 'Reload original']) {
+      for (const name of ['Export chapter', 'Import chapter', 'Translate again', 'Reload original']) {
         expect((await menuItem(name)).querySelector('svg')).not.toBeNull();
       }
     });
@@ -315,7 +315,220 @@ describe('ChapterPage', () => {
       renderPage([get({ sourceType: 'ORIGINAL' })]);
       await loaded();
 
-      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter']);
+      expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Import chapter']);
+    });
+  });
+
+  describe('Import chapter', () => {
+    const md = (content: BlobPart, name = 'chuong-1.md') => new File([content], name, { type: 'text/markdown' });
+    const fileInput = () => screen.getByLabelText('Markdown file to import') as HTMLInputElement;
+    // applyAccept off: the picker's filter is not a guarantee, so a wrong file must reach the page.
+    const pick = (file: File) => userEvent.setup({ applyAccept: false }).upload(fileInput(), file);
+    const undo = () =>
+      act(() => (vi.mocked(toast.success).mock.calls.at(-1)![1]!.action as unknown as { onClick: () => void }).onClick());
+    /** A file whose read ends only when `finish` is called. */
+    function slowFile(content: string) {
+      const file = md(content);
+      let finish!: () => void;
+      const bytes = new TextEncoder().encode(content).buffer as ArrayBuffer;
+      vi.spyOn(file, 'arrayBuffer').mockReturnValue(new Promise((resolve) => (finish = () => resolve(bytes))));
+      return { file, finish: () => act(async () => finish()) };
+    }
+
+    beforeEach(() => vi.mocked(toast.error).mockClear());
+
+    it('sits right below Export chapter for published, original and other drafts', async () => {
+      for (const over of [
+        { publishStatus: 'PUBLISHED' },
+        { sourceType: 'ORIGINAL' },
+        {},
+      ] as Partial<ChapterDetail>[]) {
+        renderPage([get(over)]);
+        await loaded();
+        const names = await menuItemNames();
+        expect(names[names.indexOf('Export chapter') + 1]).toBe('Import chapter');
+        expect((await menuItem('Import chapter')).querySelector('svg')).not.toBeNull();
+        cleanup();
+      }
+    });
+
+    it('opens the file picker, which takes one .md file', async () => {
+      renderPage([get()]);
+      await loaded();
+      const click = vi.spyOn(fileInput(), 'click');
+
+      await chooseAction('Import chapter');
+
+      expect(click).toHaveBeenCalled();
+      expect(fileInput()).toHaveAttribute('accept', '.md,text/markdown');
+      expect(fileInput().multiple).toBe(false);
+    });
+
+    it('replaces the whole text, unsaved, keeps the title, and Undo restores the unsaved edits', async () => {
+      renderPage([get({ text: 'cũ' })]);
+      await loaded();
+      fireEvent.change(textBox(), { target: { value: 'đang sửa dở' } });
+
+      await pick(md('\uFEFFDòng một\r\n<u>gạch</u>'));
+
+      await waitFor(() => expect(textBox()).toHaveValue('Dòng một\n__gạch__'));
+      expect(document.querySelector('.chapter-bar__state')).toHaveTextContent('Unsaved changes');
+      expect(screen.getByRole('heading', { name: 'Chapter 1: Mở đầu' })).toBeInTheDocument();
+      expect(toast.success).toHaveBeenCalledWith('Imported chuong-1.md', expect.objectContaining({ action: expect.anything() }));
+      undo();
+      expect(textBox()).toHaveValue('đang sửa dở');
+    });
+
+    it('Undo restores what was there when the file was applied, not when it was picked', async () => {
+      renderPage([get({ text: 'cũ' })]);
+      await loaded();
+      const slow = slowFile('mới');
+      await pick(slow.file);
+      fireEvent.change(textBox(), { target: { value: 'gõ thêm lúc đang đọc' } });
+
+      await slow.finish();
+
+      expect(textBox()).toHaveValue('mới');
+      undo();
+      expect(textBox()).toHaveValue('gõ thêm lúc đang đọc');
+    });
+
+    it('Save sends the imported text', async () => {
+      const calls = renderPage([
+        get(),
+        { method: 'PUT', path: '/api/chapters/9', status: 200, body: chapterDetail({ text: 'Từ file' }) },
+      ]);
+      await loaded();
+      await pick(md('Từ file'));
+      await waitFor(() => expect(textBox()).toHaveValue('Từ file'));
+
+      await user().click(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(calls.some((c) => c.method === 'PUT')).toBe(true));
+      expect(JSON.parse(String(calls.find((c) => c.method === 'PUT')!.body))).toEqual({
+        title: 'Chapter 1: Mở đầu',
+        text: 'Từ file',
+      });
+    });
+
+    it('imports the same file again', async () => {
+      renderPage([get({ text: 'cũ' })]);
+      await loaded();
+      const file = md('từ file');
+      await pick(file);
+      await waitFor(() => expect(textBox()).toHaveValue('từ file'));
+      expect(fileInput().value).toBe('');
+      fireEvent.change(textBox(), { target: { value: 'sửa' } });
+
+      await pick(file);
+
+      await waitFor(() => expect(textBox()).toHaveValue('từ file'));
+    });
+
+    it.each([
+      ['a file that is not .md', md('x', 'a.txt'), 'Only .md files can be imported'],
+      ['a blank file', md(' \n\n'), 'The file is empty'],
+      ['invalid UTF-8', md(new Uint8Array([0xff, 0xfe, 0x61])), 'The file is not valid UTF-8'],
+    ])('shows an error for %s and leaves the text alone', async (_, file, title) => {
+      renderPage([get({ text: 'cũ' })]);
+      await loaded();
+
+      await pick(file);
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(title, undefined));
+      expect(textBox()).toHaveValue('cũ');
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('is disabled while the chapter translates', async () => {
+      renderPage([get({ translationStatus: 'TRANSLATING' })]);
+      await loaded();
+
+      expect(await menuItem('Import chapter')).toBeDisabled();
+    });
+
+    it('stays enabled with unsaved edits', async () => {
+      renderPage([get()]);
+      await loaded();
+      fireEvent.change(textBox(), { target: { value: 'đã sửa' } });
+
+      expect(await menuItem('Import chapter')).toBeEnabled();
+    });
+
+    it('does not apply a file that is read after the chapter got locked', async () => {
+      let answer!: () => void;
+      const delay = new Promise<void>((resolve) => (answer = resolve));
+      renderPage([
+        get({ text: 'cũ', publishStatus: 'PUBLISHED' }),
+        { method: 'POST', path: '/api/chapters/9/unpublish', status: 200, body: chapterDetail({ text: 'cũ' }), delay },
+      ]);
+      await loaded();
+      const slow = slowFile('mới');
+      await pick(slow.file);
+      await chooseAction('Unpublish'); // busy until answered
+      expect(await menuItem('Import chapter')).toBeDisabled();
+
+      await slow.finish();
+
+      expect(textBox()).toHaveValue('cũ');
+      expect(toast.success).not.toHaveBeenCalled();
+      await act(async () => answer());
+    });
+
+    describe('after moving to another chapter', () => {
+      /** The real route: one ChapterPage, reused from chapter to chapter. */
+      async function renderReused() {
+        fakeFetch([
+          get({ text: 'chín', nextChapterId: 10 }),
+          {
+            method: 'GET',
+            path: '/api/chapters/10',
+            status: 200,
+            body: chapterDetail({ id: 10, title: 'Chapter 2: Mưa', text: 'mười' }),
+          },
+        ]);
+        let go!: (to: string) => void;
+        function Grab() {
+          go = useNavigate();
+          return null;
+        }
+        render(
+          <MemoryRouter initialEntries={['/novels/3/chapters/9']}>
+            <Grab />
+            <Routes>
+              <Route path="/novels/:id/chapters/:chapterId" element={<ChapterPage />} />
+            </Routes>
+          </MemoryRouter>,
+        );
+        await loaded();
+        return async () => {
+          await act(async () => go('/novels/3/chapters/10'));
+          await waitFor(() => expect(textBox()).toHaveValue('mười'));
+        };
+      }
+
+      it('does not apply a file that was still being read', async () => {
+        const next = await renderReused();
+        const slow = slowFile('mới');
+        await pick(slow.file);
+        await next();
+
+        await slow.finish();
+
+        expect(textBox()).toHaveValue('mười');
+        expect(toast.success).not.toHaveBeenCalled();
+      });
+
+      it('Undo does not write into the other chapter', async () => {
+        const next = await renderReused();
+        await pick(md('mới'));
+        await waitFor(() => expect(textBox()).toHaveValue('mới'));
+        await next();
+
+        undo();
+
+        expect(textBox()).toHaveValue('mười');
+      });
     });
   });
 
@@ -1068,7 +1281,7 @@ describe('ChapterPage from Wattpad (original text, no pages)', () => {
     renderPage([wattpad({ publishStatus: 'PUBLISHED', translationStatus: 'TRANSLATED', text: 'Bản dịch' })]);
     await loaded();
 
-    expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter']);
+    expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter', 'Import chapter']);
     expect(screen.queryByRole('region', { name: 'Original text' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /^Original/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Fetched from Wattpad/)).not.toBeInTheDocument();
@@ -1088,7 +1301,7 @@ describe('ChapterPage from Wattpad (original text, no pages)', () => {
     expect(screen.getByRole('region', { name: 'Original text' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show original' })).toHaveAttribute('aria-pressed', 'true');
     expect(textBox()).toHaveValue('Bản dịch'); // the translation stays editable
-    expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter']); // no Reload original on a published chapter
+    expect(await menuItemNames()).toEqual(['Unpublish', 'Export chapter', 'Import chapter']); // no Reload original on a published chapter
 
     await user.click(screen.getByRole('button', { name: 'Show original' }));
     expect(screen.queryByRole('region', { name: 'Original text' })).not.toBeInTheDocument();
@@ -1156,7 +1369,7 @@ describe('ChapterPage from Wattpad (original text, no pages)', () => {
     await loaded();
 
     expect(screen.queryByRole('region', { name: 'Original text' })).not.toBeInTheDocument();
-    expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Translate again']);
+    expect(await menuItemNames()).toEqual(['Publish', 'Export chapter', 'Import chapter', 'Translate again']);
   });
 });
 
